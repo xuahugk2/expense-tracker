@@ -1,0 +1,20 @@
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { describe, expect, it } from 'vitest'
+import App from './App'
+
+describe('App shell', () => {
+  it('renders four tabs and the add button', () => {
+    render(<App />)
+    for (const name of ['Tổng quan', 'Thống kê', 'Vay nợ', 'Cài đặt']) {
+      expect(screen.getByRole('button', { name })).toBeInTheDocument()
+    }
+    expect(screen.getByRole('button', { name: 'Thêm khoản thu hoặc chi' })).toBeInTheDocument()
+  })
+
+  it('marks the selected tab', async () => {
+    render(<App />)
+    await userEvent.click(screen.getByRole('button', { name: 'Thống kê' }))
+    expect(screen.getByRole('button', { name: 'Thống kê' })).toHaveAttribute('aria-current', 'page')
+  })
+})
