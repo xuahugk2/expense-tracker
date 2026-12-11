@@ -1,0 +1,75 @@
+import { beforeEach, describe, expect, it } from 'vitest'
+import { BackupError, exportBackup, getLastBackupAt, parseBackup, requestPersistence, restoreBackup } from './backup'
+import { resetDb } from './db'
+import { addExpense, addIncome, addLoan, addPayment, addPurpose, addSource, loadState, setInitialBalance } from './repo'
+
+async function seed() {
+  await setInitialBalance(10_000_000)
+  const purpose = await addPurpose('Ăn uống')
+  const source = await addSource('Lương')
+  await addIncome({ date: '2026-12-01', amount: 5_000_000, sourceId: source.id, note: 'Tháng 12' })
+  await addExpense({ date: '2026-12-02', total: 200_000, note: '', allocations: [{ purposeId: purpose.id, amount: 200_000 }] })
+  const loan = await addLoan({ direction: 'borrow', person: 'Momo', principal: 3_000_000, repayable: 3_300_000, date: '2026-12-03' })
+  await addPayment({ loanId: loan.id, date: '2026-12-10', amount: 1_000_000 })
+}
+
+beforeEach(async () => {
+  await resetDb()
+})
+
+describe('export and restore', () => {
+  it('round-trips the whole state', async () => {
+    await seed()
+    const before = await loadState()
+    const json = await exportBackup()
+    await resetDb()
+    expect((await loadState()).expenses).toEqual([])
+    await restoreBackup(parseBackup(json))
+    expect(await loadState()).toEqual(before)
+  })
+
+  it('records the time of the last backup', async () => {
+    expect(await getLastBackupAt()).toBeNull()
+    await exportBackup()
+    expect(await getLastBackupAt()).toMatch(/^\d{4}-\d{2}-\d{2}T/)
+  })
+
+  it('keeps existing data when a restore fails midway', async () => {
+    await seed()
+    const before = await loadState()
+    const dup = before.purposes[0]
+    await expect(restoreBackup({ ...before, initialBalance: 1, purposes: [dup, dup] })).rejects.toBeDefined()
+    expect(await loadState()).toEqual(before)
+  })
+})
+
+describe('parseBackup', () => {
+  const valid = async () => {
+    await seed()
+    return JSON.parse(await exportBackup())
+  }
+  it('rejects text that is not JSON', () => {
+    expect(() => parseBackup('not json')).toThrow(BackupError)
+  })
+  it('rejects another app and another version', async () => {
+    const good = await valid()
+    expect(() => parseBackup(JSON.stringify({ ...good, app: 'other' }))).toThrow(BackupError)
+    expect(() => parseBackup(JSON.stringify({ ...good, version: 2 }))).toThrow(BackupError)
+  })
+  it('rejects a payment pointing at a loan that does not exist', async () => {
+    const good = await valid()
+    good.data.payments[0].loanId = 'missing'
+    expect(() => parseBackup(JSON.stringify(good))).toThrow(BackupError)
+  })
+  it('rejects non-integer money', async () => {
+    const good = await valid()
+    good.data.initialBalance = 1.5
+    expect(() => parseBackup(JSON.stringify(good))).toThrow(BackupError)
+  })
+})
+
+describe('requestPersistence', () => {
+  it('resolves false when the browser has no storage manager', async () => {
+    expect(await requestPersistence()).toBe(false)
+  })
+})
