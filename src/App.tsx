@@ -3,6 +3,8 @@ import { requestPersistence } from './data/backup'
 import { loadState } from './data/repo'
 import type { AppState } from './domain/types'
 import Settings from './ui/screens/Settings'
+import AddExpense from './ui/sheets/AddExpense'
+import AddIncome from './ui/sheets/AddIncome'
 
 export type TabId = 'overview' | 'stats' | 'loans' | 'settings'
 
@@ -16,11 +18,17 @@ const TABS: { id: TabId; label: string }[] = [
 export default function App() {
   const [tab, setTab] = useState<TabId>('overview')
   const [state, setState] = useState<AppState | null>(null)
+  const [sheet, setSheet] = useState<null | 'choose' | 'expense' | 'income'>(null)
   const current = TABS.find((t) => t.id === tab)!
 
   const reload = useCallback(async () => {
     setState(await loadState())
   }, [])
+
+  const finishSheet = async () => {
+    await reload()
+    setSheet(null)
+  }
 
   useEffect(() => {
     reload()
@@ -39,11 +47,26 @@ export default function App() {
         {TABS.slice(0, 2).map((t) => (
           <TabButton key={t.id} tab={t} active={tab === t.id} onSelect={setTab} />
         ))}
-        <button className="fab" aria-label="Thêm khoản thu hoặc chi">+</button>
+        <button className="fab" aria-label="Thêm khoản thu hoặc chi" onClick={() => setSheet('choose')}>+</button>
         {TABS.slice(2).map((t) => (
           <TabButton key={t.id} tab={t} active={tab === t.id} onSelect={setTab} />
         ))}
       </nav>
+      {sheet && (
+        <div className="sheet-backdrop">
+          <div className="sheet" role="dialog" aria-label="Thêm khoản">
+            {sheet === 'choose' && (
+              <>
+                <button className="primary" onClick={() => setSheet('expense')}>Thêm khoản chi</button>
+                <button className="primary" onClick={() => setSheet('income')}>Thêm khoản thu</button>
+              </>
+            )}
+            {sheet === 'expense' && state && <AddExpense state={state} onDone={finishSheet} />}
+            {sheet === 'income' && state && <AddIncome state={state} onDone={finishSheet} />}
+            <button onClick={() => setSheet(null)}>Đóng</button>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

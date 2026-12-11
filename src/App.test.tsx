@@ -17,4 +17,11 @@ describe('App shell', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Thống kê' }))
     expect(screen.getByRole('button', { name: 'Thống kê' })).toHaveAttribute('aria-current', 'page')
   })
+
+  it('opens the add chooser from the plus button', async () => {
+    render(<App />)
+    await userEvent.click(screen.getByRole('button', { name: 'Thêm khoản thu hoặc chi' }))
+    expect(screen.getByRole('button', { name: 'Thêm khoản chi' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Thêm khoản thu' })).toBeInTheDocument()
+  })
 })

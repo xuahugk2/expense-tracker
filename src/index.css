@@ -30,3 +30,10 @@ input[aria-invalid='true'] { border-color: var(--danger); }
 .plain-list li { display: flex; align-items: center; gap: 4px; padding: 6px 0; border-top: 0.5px solid var(--border); }
 .plain-list li span { flex: 1; }
 .confirm { background: var(--bg); border-radius: 8px; padding: 10px 12px; margin-top: 8px; }
+h3 { font-size: 13px; font-weight: 500; margin: 14px 0 6px; }
+.sheet-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.4); display: flex; align-items: flex-end; }
+.sheet { width: 100%; max-height: 92%; overflow-y: auto; background: var(--surface); border-radius: 16px 16px 0 0; padding: 16px 16px calc(16px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; gap: 8px; }
+.sheet button, .sheet-form button { padding: 10px 14px; border: 0.5px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text); }
+.sheet button.primary, .sheet-form button.primary { background: var(--accent); color: #fff; border-color: transparent; }
+.sheet-form { display: flex; flex-direction: column; }
+.sheet-form .plain-list li { gap: 8px; }
