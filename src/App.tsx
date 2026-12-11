@@ -1,4 +1,8 @@
-import { useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
+import { requestPersistence } from './data/backup'
+import { loadState } from './data/repo'
+import type { AppState } from './domain/types'
+import Settings from './ui/screens/Settings'
 
 export type TabId = 'overview' | 'stats' | 'loans' | 'settings'
 
@@ -11,11 +15,25 @@ const TABS: { id: TabId; label: string }[] = [
 
 export default function App() {
   const [tab, setTab] = useState<TabId>('overview')
+  const [state, setState] = useState<AppState | null>(null)
   const current = TABS.find((t) => t.id === tab)!
+
+  const reload = useCallback(async () => {
+    setState(await loadState())
+  }, [])
+
+  useEffect(() => {
+    reload()
+    requestPersistence()
+  }, [reload])
   return (
     <div className="app">
       <main className="screen">
-        <h1>{current.label}</h1>
+        {tab === 'settings' ? (
+          state && <Settings state={state} reload={reload} />
+        ) : (
+          <h1>{current.label}</h1>
+        )}
       </main>
       <nav className="tabbar" aria-label="Điều hướng chính">
         {TABS.slice(0, 2).map((t) => (

@@ -17,3 +17,16 @@ body { background: var(--bg); color: var(--text); }
 .tab { flex: 1; background: none; border: 0; color: var(--muted); font-size: 12px; padding: 10px 2px; }
 .tab.active { color: var(--accent); font-weight: 500; }
 .fab { width: 48px; height: 48px; border-radius: 50%; border: 0; background: var(--accent); color: #fff; font-size: 26px; line-height: 1; margin: 0 6px; }
+h2 { font-size: 15px; font-weight: 500; margin: 0 0 10px; }
+.card { background: var(--surface); border: 0.5px solid var(--border); border-radius: 12px; padding: 14px 16px; margin-bottom: 12px; }
+.field { display: flex; flex-direction: column; gap: 4px; margin: 8px 0; }
+.field label { font-size: 13px; color: var(--muted); }
+input, select, button { font: inherit; }
+input, select { padding: 10px 12px; border: 0.5px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--text); }
+input[aria-invalid='true'] { border-color: var(--danger); }
+.error { color: var(--danger); font-size: 13px; margin: 2px 0 0; }
+.card button { padding: 8px 14px; border: 0.5px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text); margin: 4px 6px 4px 0; }
+.plain-list { list-style: none; padding: 0; margin: 0 0 8px; }
+.plain-list li { display: flex; align-items: center; gap: 4px; padding: 6px 0; border-top: 0.5px solid var(--border); }
+.plain-list li span { flex: 1; }
+.confirm { background: var(--bg); border-radius: 8px; padding: 10px 12px; margin-top: 8px; }
