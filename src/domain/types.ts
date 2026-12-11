@@ -1,0 +1,26 @@
+export type Vnd = number
+export type IsoDate = string
+
+export interface Purpose { id: string; name: string; hidden: boolean }
+export interface IncomeSource { id: string; name: string; hidden: boolean }
+export interface Income { id: string; date: IsoDate; amount: Vnd; sourceId: string; note: string }
+export interface Allocation { purposeId: string; amount: Vnd }
+export interface Expense { id: string; date: IsoDate; total: Vnd; note: string; allocations: Allocation[] }
+export interface Loan {
+  id: string
+  direction: 'borrow' | 'lend'
+  person: string
+  principal: Vnd
+  repayable: Vnd
+  date: IsoDate
+}
+export interface Payment { id: string; loanId: string; date: IsoDate; amount: Vnd }
+export interface AppState {
+  initialBalance: Vnd
+  purposes: Purpose[]
+  sources: IncomeSource[]
+  incomes: Income[]
+  expenses: Expense[]
+  loans: Loan[]
+  payments: Payment[]
+}
