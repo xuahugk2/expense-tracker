@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { requestPersistence } from './data/backup'
 import { loadState } from './data/repo'
 import type { AppState } from './domain/types'
+import Loans from './ui/screens/Loans'
 import Overview from './ui/screens/Overview'
 import Settings from './ui/screens/Settings'
 import Stats from './ui/screens/Stats'
@@ -21,7 +22,6 @@ export default function App() {
   const [tab, setTab] = useState<TabId>('overview')
   const [state, setState] = useState<AppState | null>(null)
   const [sheet, setSheet] = useState<null | 'choose' | 'expense' | 'income'>(null)
-  const current = TABS.find((t) => t.id === tab)!
 
   const reload = useCallback(async () => {
     setState(await loadState())
@@ -39,7 +39,7 @@ export default function App() {
   return (
     <div className="app">
       <main className="screen">
-        {tab === 'loans' && <h1>{current.label}</h1>}
+        {state && tab === 'loans' && <Loans state={state} reload={reload} />}
         {state && tab === 'overview' && <Overview state={state} />}
         {state && tab === 'stats' && <Stats state={state} />}
         {state && tab === 'settings' && <Settings state={state} reload={reload} />}
