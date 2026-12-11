@@ -37,3 +37,23 @@ h3 { font-size: 13px; font-weight: 500; margin: 14px 0 6px; }
 .sheet button.primary, .sheet-form button.primary { background: var(--accent); color: #fff; border-color: transparent; }
 .sheet-form { display: flex; flex-direction: column; }
 .sheet-form .plain-list li { gap: 8px; }
+.muted { color: var(--muted); font-size: 13px; margin: 0; }
+.big { font-size: 26px; font-weight: 500; margin: 2px 0 12px; }
+.mini-row { display: flex; gap: 8px; }
+.mini { flex: 1; background: var(--bg); border-radius: 8px; padding: 8px 10px; }
+.mini p { margin: 0; font-size: 15px; font-weight: 500; }
+.mini p.muted { font-size: 11px; font-weight: 400; }
+.stacked { display: flex; height: 12px; border-radius: 6px; overflow: hidden; margin: 6px 0 12px; }
+.bar-track { height: 8px; background: var(--bg); border-radius: 4px; margin-top: 5px; }
+.bar-fill { height: 8px; border-radius: 4px; }
+.source-list li { display: block; padding: 8px 0; }
+.source-head { display: flex; align-items: baseline; gap: 8px; font-size: 14px; }
+.grow { flex: 1; }
+.swatch { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+.segmented { display: flex; gap: 4px; margin-bottom: 10px; }
+.segmented button { flex: 1; padding: 8px 0; border: 0.5px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text); }
+.segmented button[aria-pressed='true'] { background: var(--accent); color: #fff; border-color: transparent; }
+.period-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.period-nav button { width: 40px; height: 36px; border: 0.5px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text); font-size: 18px; }
+.total-line { display: flex; justify-content: space-between; margin: 0 0 8px; }
+p.total-line.card { margin-bottom: 12px; }

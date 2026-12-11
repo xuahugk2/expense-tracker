@@ -2,7 +2,9 @@ import { useCallback, useEffect, useState } from 'react'
 import { requestPersistence } from './data/backup'
 import { loadState } from './data/repo'
 import type { AppState } from './domain/types'
+import Overview from './ui/screens/Overview'
 import Settings from './ui/screens/Settings'
+import Stats from './ui/screens/Stats'
 import AddExpense from './ui/sheets/AddExpense'
 import AddIncome from './ui/sheets/AddIncome'
 
@@ -37,11 +39,10 @@ export default function App() {
   return (
     <div className="app">
       <main className="screen">
-        {tab === 'settings' ? (
-          state && <Settings state={state} reload={reload} />
-        ) : (
-          <h1>{current.label}</h1>
-        )}
+        {tab === 'loans' && <h1>{current.label}</h1>}
+        {state && tab === 'overview' && <Overview state={state} />}
+        {state && tab === 'stats' && <Stats state={state} />}
+        {state && tab === 'settings' && <Settings state={state} reload={reload} />}
       </main>
       <nav className="tabbar" aria-label="Điều hướng chính">
         {TABS.slice(0, 2).map((t) => (
