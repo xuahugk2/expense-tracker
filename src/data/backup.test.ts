@@ -61,6 +61,15 @@ describe('parseBackup', () => {
     good.data.payments[0].loanId = 'missing'
     expect(() => parseBackup(JSON.stringify(good))).toThrow(BackupError)
   })
+  it('accepts an optional HH:mm time on expenses and rejects a malformed one', async () => {
+    const good = await valid()
+    good.data.expenses[0].time = '18:30'
+    expect(parseBackup(JSON.stringify(good)).expenses[0].time).toBe('18:30')
+    for (const bad of ['25:00', '9:5', 'abc', 1830]) {
+      good.data.expenses[0].time = bad
+      expect(() => parseBackup(JSON.stringify(good)), String(bad)).toThrow(BackupError)
+    }
+  })
   it('rejects non-integer money', async () => {
     const good = await valid()
     good.data.initialBalance = 1.5

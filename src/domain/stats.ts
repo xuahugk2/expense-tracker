@@ -2,7 +2,7 @@ import { addDays, isoWeekday } from './dates'
 import { borrowCost } from './loans'
 import type { Expense, IsoDate, Loan, Vnd } from './types'
 
-export type PeriodKind = 'week' | 'month' | 'quarter' | 'year'
+export type PeriodKind = 'day' | 'week' | 'month' | 'quarter' | 'year'
 export type Range = { start: IsoDate; end: IsoDate }
 
 const pad = (n: number) => String(n).padStart(2, '0')
@@ -27,6 +27,8 @@ function monthEnd(y: number, m: number): IsoDate {
 export function periodRange(kind: PeriodKind, anchor: IsoDate): Range {
   const [y, m] = ymd(anchor)
   switch (kind) {
+    case 'day':
+      return { start: anchor, end: anchor }
     case 'week': {
       const start = addDays(anchor, -(isoWeekday(anchor) - 1))
       return { start, end: addDays(start, 6) }
@@ -47,6 +49,8 @@ export function shiftPeriod(kind: PeriodKind, anchor: IsoDate, delta: number): I
   const { start } = periodRange(kind, anchor)
   const [y, m] = ymd(start)
   switch (kind) {
+    case 'day':
+      return addDays(start, delta)
     case 'week':
       return addDays(start, 7 * delta)
     case 'month':
@@ -74,4 +78,23 @@ export function spendByPurpose(expenses: Expense[], r: Range): { purposeId: stri
 
 export function borrowCostInRange(loans: Loan[], r: Range): Vnd {
   return loans.filter((l) => inRange(l.date, r)).reduce((sum, l) => sum + borrowCost(l), 0)
+}
+
+export interface HistoryEntry {
+  expenseId: string
+  date: IsoDate
+  time: string | undefined
+  amount: Vnd
+  note: string
+}
+
+/** Each spend that put money on `purposeId` within `r`, newest first (entries without a time come last on their day). */
+export function purposeHistory(expenses: Expense[], purposeId: string, r: Range): HistoryEntry[] {
+  const rows: HistoryEntry[] = []
+  for (const e of expenses) {
+    if (!inRange(e.date, r)) continue
+    const amount = e.allocations.filter((a) => a.purposeId === purposeId).reduce((sum, a) => sum + a.amount, 0)
+    if (amount > 0) rows.push({ expenseId: e.id, date: e.date, time: e.time, amount, note: e.note })
+  }
+  return rows.sort((a, b) => b.date.localeCompare(a.date) || (b.time ?? '').localeCompare(a.time ?? ''))
 }

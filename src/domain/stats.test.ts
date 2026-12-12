@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { borrowCostInRange, periodRange, shiftPeriod, spendByPurpose } from './stats'
+import { borrowCostInRange, periodRange, purposeHistory, shiftPeriod, spendByPurpose } from './stats'
 import type { Expense, Loan } from './types'
 
 describe('periodRange', () => {
@@ -58,5 +58,50 @@ describe('borrowCostInRange', () => {
   it('counts by loan date, only for borrowed loans', () => {
     expect(borrowCostInRange(loans, { start: '2026-12-01', end: '2026-12-31' })).toBe(300_000)
     expect(borrowCostInRange(loans, { start: '2026-11-01', end: '2026-11-30' })).toBe(100_000)
+  })
+})
+
+describe('day period', () => {
+  it('is a single day and shifts by whole days', () => {
+    expect(periodRange('day', '2026-12-11')).toEqual({ start: '2026-12-11', end: '2026-12-11' })
+    expect(shiftPeriod('day', '2026-12-31', 1)).toBe('2027-01-01')
+    expect(shiftPeriod('day', '2026-03-01', -1)).toBe('2026-02-28')
+  })
+})
+
+describe('purposeHistory', () => {
+  const e = (id: string, date: string, time: string | undefined, note: string, allocations: Expense['allocations']): Expense => ({
+    id, date, time, note, total: allocations.reduce((s, a) => s + a.amount, 0), allocations,
+  })
+  const range = { start: '2026-12-01', end: '2026-12-31' }
+
+  it('lists each spend on one purpose using that purpose’s share, newest first', () => {
+    const rows = purposeHistory(
+      [
+        e('1', '2026-12-08', '18:30', 'Siêu thị', [{ purposeId: 'food', amount: 200_000 }, { purposeId: 'home', amount: 500_000 }]),
+        e('2', '2026-12-20', undefined, '', [{ purposeId: 'food', amount: 100_000 }]),
+        e('3', '2026-11-30', '09:00', 'Tháng trước', [{ purposeId: 'food', amount: 999_000 }]),
+        e('4', '2026-12-09', '10:00', '', [{ purposeId: 'home', amount: 50_000 }]),
+      ],
+      'food',
+      range,
+    )
+    expect(rows).toEqual([
+      { expenseId: '2', date: '2026-12-20', time: undefined, amount: 100_000, note: '' },
+      { expenseId: '1', date: '2026-12-08', time: '18:30', amount: 200_000, note: 'Siêu thị' },
+    ])
+  })
+
+  it('orders the same day by time, entries without a time last', () => {
+    const rows = purposeHistory(
+      [
+        e('a', '2026-12-08', '09:00', '', [{ purposeId: 'food', amount: 1 }]),
+        e('b', '2026-12-08', undefined, '', [{ purposeId: 'food', amount: 2 }]),
+        e('c', '2026-12-08', '18:30', '', [{ purposeId: 'food', amount: 3 }]),
+      ],
+      'food',
+      range,
+    )
+    expect(rows.map((r) => r.expenseId)).toEqual(['c', 'a', 'b'])
   })
 })

@@ -62,3 +62,8 @@ p.total-line.card { margin-bottom: 12px; }
 .mini.warning { background: color-mix(in srgb, var(--warning) 14%, var(--surface)); }
 .actions { display: flex; gap: 8px; margin: 4px 0 16px; }
 .actions button, section > button, .loan-card button { padding: 8px 14px; border: 0.5px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text); margin: 4px 6px 4px 0; }
+.purpose-row { display: flex; align-items: baseline; gap: 8px; width: 100%; padding: 10px 0; background: none; border: 0; color: var(--text); font-size: 14px; text-align: left; }
+.purpose-row[aria-expanded='true'] { font-weight: 500; }
+.history { list-style: none; margin: 0 0 6px; padding: 0 0 0 12px; border-left: 2px solid var(--border); }
+.history li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; padding: 6px 0; border: 0; font-size: 13px; }
+.history .note { flex-basis: 100%; color: var(--muted); }

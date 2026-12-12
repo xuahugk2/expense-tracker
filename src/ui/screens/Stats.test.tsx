@@ -14,7 +14,7 @@ const state: AppState = {
   sources: [],
   incomes: [],
   expenses: [
-    { id: 'e1', date: '2026-12-08', total: 1_000_000, note: 'Siêu thị', allocations: [
+    { id: 'e1', date: '2026-12-08', time: '18:30', total: 1_000_000, note: 'Siêu thị', allocations: [
       { purposeId: 'food', amount: 200_000 }, { purposeId: 'personal', amount: 300_000 }, { purposeId: 'home', amount: 500_000 },
     ] },
     { id: 'e2', date: '2026-12-20', total: 100_000, note: '', allocations: [{ purposeId: 'food', amount: 100_000 }] },
@@ -62,5 +62,48 @@ describe('Stats', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Năm' }))
     await userEvent.click(screen.getByRole('button', { name: 'Kỳ sau' }))
     expect(screen.getByText('Chưa có khoản chi trong kỳ này.')).toBeInTheDocument()
+  })
+
+  it('shows no progress bars next to the purposes', () => {
+    const { container } = render(<Stats state={state} today="2026-12-11" />)
+    expect(container.querySelector('.bar-track')).toBeNull()
+  })
+
+  it('opens the history of a purpose: each spend with amount, date and time, and note', async () => {
+    render(<Stats state={state} today="2026-12-11" />)
+    expect(screen.queryByText('Siêu thị')).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: /Ăn uống/ }))
+    const items = within(row('Ăn uống')).getAllByRole('listitem')
+    expect(items).toHaveLength(2)
+    expect(items[0]).toHaveTextContent('100.000₫')
+    expect(items[0]).toHaveTextContent('20/12/2026')
+    expect(items[0]).not.toHaveTextContent(':')
+    expect(items[1]).toHaveTextContent('200.000₫')
+    expect(items[1]).toHaveTextContent('08/12/2026 18:30')
+    expect(items[1]).toHaveTextContent('Siêu thị')
+    await userEvent.click(screen.getByRole('button', { name: /Ăn uống/ }))
+    expect(screen.queryByText('Siêu thị')).not.toBeInTheDocument()
+  })
+
+  it('keeps the history in step with the chosen period', async () => {
+    render(<Stats state={state} today="2026-12-11" />)
+    await userEvent.click(screen.getByRole('button', { name: 'Tuần' }))
+    await userEvent.click(screen.getByRole('button', { name: /Ăn uống/ }))
+    const items = within(row('Ăn uống')).getAllByRole('listitem')
+    expect(items).toHaveLength(1)
+    expect(items[0]).toHaveTextContent('08/12/2026 18:30')
+    await userEvent.click(screen.getByRole('button', { name: 'Kỳ trước' }))
+    expect(screen.queryByText('Ăn uống')).not.toBeInTheDocument()
+  })
+
+  it('also works day by day', async () => {
+    render(<Stats state={state} today="2026-12-11" />)
+    await userEvent.click(screen.getByRole('button', { name: 'Ngày' }))
+    expect(screen.getByText('Ngày 11/12/2026')).toBeInTheDocument()
+    expect(screen.getByText('Chưa có khoản chi trong kỳ này.')).toBeInTheDocument()
+    for (let i = 0; i < 3; i++) await userEvent.click(screen.getByRole('button', { name: 'Kỳ trước' }))
+    expect(screen.getByText('Ngày 08/12/2026')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: /Gia dụng/ }))
+    expect(within(row('Gia dụng')).getByRole('listitem')).toHaveTextContent('500.000₫')
   })
 })

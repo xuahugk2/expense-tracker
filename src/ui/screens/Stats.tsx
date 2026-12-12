@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import { toIsoDate } from '../../domain/dates'
 import { formatVnd } from '../../domain/money'
-import { borrowCostInRange, periodRange, shiftPeriod, spendByPurpose, type PeriodKind } from '../../domain/stats'
+import { borrowCostInRange, periodRange, purposeHistory, shiftPeriod, spendByPurpose, type PeriodKind } from '../../domain/stats'
 import type { AppState, IsoDate } from '../../domain/types'
-import { Bar, colorAt } from '../components/Bars'
 
 const KINDS: { kind: PeriodKind; label: string }[] = [
+  { kind: 'day', label: 'Ngày' },
   { kind: 'week', label: 'Tuần' },
   { kind: 'month', label: 'Tháng' },
   { kind: 'quarter', label: 'Quý' },
@@ -13,11 +13,13 @@ const KINDS: { kind: PeriodKind; label: string }[] = [
 ]
 
 const dm = (d: IsoDate) => `${d.slice(8, 10)}/${d.slice(5, 7)}`
+const dmy = (d: IsoDate) => `${dm(d)}/${d.slice(0, 4)}`
 
 function labelFor(kind: PeriodKind, start: IsoDate, end: IsoDate): string {
   const year = start.slice(0, 4)
   const month = Number(start.slice(5, 7))
   switch (kind) {
+    case 'day': return `Ngày ${dmy(start)}`
     case 'week': return `Tuần ${dm(start)} – ${dm(end)}/${end.slice(0, 4)}`
     case 'month': return `Tháng ${month}/${year}`
     case 'quarter': return `Quý ${Math.floor((month - 1) / 3) + 1}/${year}`
@@ -28,6 +30,7 @@ function labelFor(kind: PeriodKind, start: IsoDate, end: IsoDate): string {
 export default function Stats({ state, today }: { state: AppState; today?: IsoDate }) {
   const [kind, setKind] = useState<PeriodKind>('month')
   const [anchor, setAnchor] = useState<IsoDate>(today ?? toIsoDate(new Date()))
+  const [openId, setOpenId] = useState<string | null>(null)
   const range = periodRange(kind, anchor)
   const rows = spendByPurpose(state.expenses, range)
   const total = rows.reduce((s, r) => s + r.amount, 0)
@@ -60,14 +63,27 @@ export default function Stats({ state, today }: { state: AppState; today?: IsoDa
               <span>Tổng chi theo mục đích</span> <strong>{formatVnd(total)}</strong>
             </p>
             <ul className="plain-list source-list">
-              {rows.map((r, i) => (
+              {rows.map((r) => (
                 <li key={r.purposeId}>
-                  <div className="source-head">
-                    <span className="swatch" style={{ background: colorAt(i) }} />
+                  <button
+                    className="purpose-row"
+                    aria-expanded={openId === r.purposeId}
+                    onClick={() => setOpenId(openId === r.purposeId ? null : r.purposeId)}
+                  >
                     <span className="grow">{nameOf(r.purposeId)}</span>
                     <strong>{formatVnd(r.amount)}</strong>
-                  </div>
-                  <Bar percent={(r.amount / rows[0].amount) * 100} color={colorAt(i)} />
+                  </button>
+                  {openId === r.purposeId && (
+                    <ul className="history">
+                      {purposeHistory(state.expenses, r.purposeId, range).map((h) => (
+                        <li key={h.expenseId}>
+                          <strong>{formatVnd(h.amount)}</strong>
+                          <span className="muted">{dmy(h.date)}{h.time ? ` ${h.time}` : ''}</span>
+                          {h.note && <span className="note">{h.note}</span>}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                 </li>
               ))}
             </ul>
