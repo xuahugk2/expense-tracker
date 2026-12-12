@@ -31,6 +31,7 @@ const isObj = (v: unknown): v is Obj => typeof v === 'object' && v !== null && !
 const isStr = (v: unknown): v is string => typeof v === 'string'
 const isMoney = (v: unknown): v is number => Number.isSafeInteger(v) && (v as number) >= 0
 const isDate = (v: unknown): v is string => isStr(v) && /^\d{4}-\d{2}-\d{2}$/.test(v)
+const isFlag = (v: unknown): boolean => v === undefined || typeof v === 'boolean'
 const isTime = (v: unknown): v is string => isStr(v) && /^([01]\d|2[0-3]):[0-5]\d$/.test(v)
 
 function list<T>(v: unknown, check: (o: Obj) => boolean): T[] {
@@ -55,9 +56,9 @@ export function parseBackup(json: string): AppState {
   const purposes = list<AppState['purposes'][number]>(d.purposes, named)
   const sources = list<AppState['sources'][number]>(d.sources, named)
   const incomes = list<AppState['incomes'][number]>(d.incomes, (o) =>
-    isStr(o.id) && isDate(o.date) && isMoney(o.amount) && isStr(o.sourceId) && isStr(o.note))
+    isStr(o.id) && isDate(o.date) && isMoney(o.amount) && isStr(o.sourceId) && isStr(o.note) && isFlag(o.locked))
   const expenses = list<AppState['expenses'][number]>(d.expenses, (o) =>
-    isStr(o.id) && isDate(o.date) && (o.time === undefined || isTime(o.time)) && isMoney(o.total) && isStr(o.note) && Array.isArray(o.allocations) &&
+    isStr(o.id) && isDate(o.date) && (o.time === undefined || isTime(o.time)) && isMoney(o.total) && isStr(o.note) && isFlag(o.locked) && Array.isArray(o.allocations) &&
     o.allocations.every((a) => isObj(a) && isStr(a.purposeId) && isMoney(a.amount)))
   const loans = list<AppState['loans'][number]>(d.loans, (o) =>
     isStr(o.id) && (o.direction === 'borrow' || o.direction === 'lend') && isStr(o.person) &&

@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import type { AppState } from '../../domain/types'
 import Overview from './Overview'
@@ -18,7 +19,7 @@ const state: AppState = {
 
 describe('Overview', () => {
   it('shows money on hand, totals and income by source', () => {
-    render(<Overview state={state} />)
+    render(<Overview state={state} reload={() => {}} />)
     expect(screen.getByText('Tiền đang có').nextElementSibling).toHaveTextContent('15.000.000₫')
     expect(screen.getByText('Tổng thu').nextElementSibling).toHaveTextContent('8.000.000₫')
     expect(screen.getByText('Tổng chi').nextElementSibling).toHaveTextContent('1.000.000₫')
@@ -29,7 +30,16 @@ describe('Overview', () => {
   })
 
   it('invites the first entry when there is no income yet', () => {
-    render(<Overview state={{ ...state, incomes: [] }} />)
+    render(<Overview state={{ ...state, incomes: [] }} reload={() => {}} />)
     expect(screen.getByText('Chưa có khoản thu nào.')).toBeInTheDocument()
+  })
+
+  it('opens the income and spending history and comes back', async () => {
+    render(<Overview state={state} reload={() => {}} />)
+    await userEvent.click(screen.getByRole('button', { name: 'Lịch sử thu chi' }))
+    expect(screen.getByRole('heading', { name: 'Lịch sử thu chi' })).toBeInTheDocument()
+    expect(screen.queryByText('Tiền đang có')).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Quay lại' }))
+    expect(screen.getByText('Tiền đang có')).toBeInTheDocument()
   })
 })
