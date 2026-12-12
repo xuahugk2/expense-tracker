@@ -31,6 +31,7 @@ const isObj = (v: unknown): v is Obj => typeof v === 'object' && v !== null && !
 const isStr = (v: unknown): v is string => typeof v === 'string'
 const isMoney = (v: unknown): v is number => Number.isSafeInteger(v) && (v as number) >= 0
 const isDate = (v: unknown): v is string => isStr(v) && /^\d{4}-\d{2}-\d{2}$/.test(v)
+const isTime = (v: unknown): v is string => isStr(v) && /^([01]\d|2[0-3]):[0-5]\d$/.test(v)
 
 function list<T>(v: unknown, check: (o: Obj) => boolean): T[] {
   if (!Array.isArray(v)) throw bad()
@@ -56,7 +57,7 @@ export function parseBackup(json: string): AppState {
   const incomes = list<AppState['incomes'][number]>(d.incomes, (o) =>
     isStr(o.id) && isDate(o.date) && isMoney(o.amount) && isStr(o.sourceId) && isStr(o.note))
   const expenses = list<AppState['expenses'][number]>(d.expenses, (o) =>
-    isStr(o.id) && isDate(o.date) && isMoney(o.total) && isStr(o.note) && Array.isArray(o.allocations) &&
+    isStr(o.id) && isDate(o.date) && (o.time === undefined || isTime(o.time)) && isMoney(o.total) && isStr(o.note) && Array.isArray(o.allocations) &&
     o.allocations.every((a) => isObj(a) && isStr(a.purposeId) && isMoney(a.amount)))
   const loans = list<AppState['loans'][number]>(d.loans, (o) =>
     isStr(o.id) && (o.direction === 'borrow' || o.direction === 'lend') && isStr(o.person) &&

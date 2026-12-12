@@ -8,6 +8,11 @@ import MoneyInput from '../components/MoneyInput'
 
 const plain = (n: number) => formatVnd(n).replace('₫', '')
 
+function nowTime(): string {
+  const d = new Date()
+  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
+}
+
 export default function AddExpense(props: {
   state: AppState
   onDone: () => void | Promise<void>
@@ -16,6 +21,7 @@ export default function AddExpense(props: {
   const { editing } = props
   const [total, setTotal] = useState(editing ? plain(editing.total) : '')
   const [date, setDate] = useState(editing?.date ?? toIsoDate(new Date()))
+  const [time, setTime] = useState(editing ? (editing.time ?? '') : nowTime())
   const [note, setNote] = useState(editing?.note ?? '')
   const [allocations, setAllocations] = useState<Allocation[]>(editing?.allocations ?? [])
   const [purposeId, setPurposeId] = useState('')
@@ -66,7 +72,7 @@ export default function AddExpense(props: {
       setSaveError(problem)
       return
     }
-    const payload = { date, total: value, note, allocations }
+    const payload = { date, ...(time ? { time } : {}), total: value, note, allocations }
     if (editing) await updateExpense({ ...payload, id: editing.id })
     else await addExpense(payload)
     await props.onDone()
@@ -79,6 +85,10 @@ export default function AddExpense(props: {
       <div className="field">
         <label htmlFor="expense-date">Ngày</label>
         <input id="expense-date" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+      </div>
+      <div className="field">
+        <label htmlFor="expense-time">Giờ</label>
+        <input id="expense-time" type="time" value={time} onChange={(e) => setTime(e.target.value)} />
       </div>
       <div className="field">
         <label htmlFor="expense-note">Ghi chú</label>
