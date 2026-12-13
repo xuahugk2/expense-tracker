@@ -43,22 +43,70 @@ export async function hideSource(id: string): Promise<void> {
   await db.sources.update(id, { hidden: true })
 }
 
+const EDIT_LOCKED = 'Khoản này đã chốt, không thể sửa.'
+const DELETE_LOCKED = 'Khoản này đã chốt, không thể xóa.'
+const MISSING = 'Không tìm thấy khoản này.'
+
 export async function addIncome(i: Omit<Income, 'id'>): Promise<Income> {
-  const row = { ...i, id: newId() }
+  const row = { ...i, id: newId(), locked: i.locked ?? false }
   await db.incomes.add(row)
   return row
 }
+export async function updateIncome(i: Income): Promise<string | null> {
+  return db.transaction('rw', db.incomes, async () => {
+    const current = await db.incomes.get(i.id)
+    if (!current) return MISSING
+    if (current.locked) return EDIT_LOCKED
+    await db.incomes.put({ ...i, locked: false })
+    return null
+  })
+}
+export async function deleteIncome(id: string): Promise<string | null> {
+  return db.transaction('rw', db.incomes, async () => {
+    const current = await db.incomes.get(id)
+    if (!current) return MISSING
+    if (current.locked) return DELETE_LOCKED
+    await db.incomes.delete(id)
+    return null
+  })
+}
+export async function lockIncome(id: string): Promise<string | null> {
+  return db.transaction('rw', db.incomes, async () => {
+    if (!(await db.incomes.get(id))) return MISSING
+    await db.incomes.update(id, { locked: true })
+    return null
+  })
+}
 
 export async function addExpense(e: Omit<Expense, 'id'>): Promise<Expense> {
-  const row = { ...e, id: newId() }
+  const row = { ...e, id: newId(), locked: e.locked ?? false }
   await db.expenses.add(row)
   return row
 }
-export async function updateExpense(e: Expense): Promise<void> {
-  await db.expenses.put(e)
+export async function updateExpense(e: Expense): Promise<string | null> {
+  return db.transaction('rw', db.expenses, async () => {
+    const current = await db.expenses.get(e.id)
+    if (!current) return MISSING
+    if (current.locked) return EDIT_LOCKED
+    await db.expenses.put({ ...e, locked: false })
+    return null
+  })
 }
-export async function deleteExpense(id: string): Promise<void> {
-  await db.expenses.delete(id)
+export async function deleteExpense(id: string): Promise<string | null> {
+  return db.transaction('rw', db.expenses, async () => {
+    const current = await db.expenses.get(id)
+    if (!current) return MISSING
+    if (current.locked) return DELETE_LOCKED
+    await db.expenses.delete(id)
+    return null
+  })
+}
+export async function lockExpense(id: string): Promise<string | null> {
+  return db.transaction('rw', db.expenses, async () => {
+    if (!(await db.expenses.get(id))) return MISSING
+    await db.expenses.update(id, { locked: true })
+    return null
+  })
 }
 
 export async function addLoan(l: Omit<Loan, 'id'>): Promise<Loan> {

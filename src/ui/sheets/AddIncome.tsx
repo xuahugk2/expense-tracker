@@ -1,31 +1,47 @@
 import { useState } from 'react'
-import { addIncome } from '../../data/repo'
+import { addIncome, updateIncome } from '../../data/repo'
 import { toIsoDate } from '../../domain/dates'
-import { parseVnd } from '../../domain/money'
-import type { AppState } from '../../domain/types'
+import { formatVnd, parseVnd } from '../../domain/money'
+import type { AppState, Income } from '../../domain/types'
 import MoneyInput from '../components/MoneyInput'
 
-export default function AddIncome(props: { state: AppState; onDone: () => void | Promise<void> }) {
-  const [amount, setAmount] = useState('')
-  const [date, setDate] = useState(toIsoDate(new Date()))
-  const [sourceId, setSourceId] = useState('')
-  const [note, setNote] = useState('')
+export default function AddIncome(props: {
+  state: AppState
+  onDone: () => void | Promise<void>
+  editing?: Income
+}) {
+  const { editing } = props
+  const [amount, setAmount] = useState(editing ? formatVnd(editing.amount).replace('₫', '') : '')
+  const [date, setDate] = useState(editing?.date ?? toIsoDate(new Date()))
+  const [sourceId, setSourceId] = useState(editing?.sourceId ?? '')
+  const [note, setNote] = useState(editing?.note ?? '')
+  const [lockNow, setLockNow] = useState(false)
   const [amountError, setAmountError] = useState('')
   const [sourceError, setSourceError] = useState('')
-  const choices = props.state.sources.filter((s) => !s.hidden)
+  const [saveError, setSaveError] = useState('')
+  const choices = props.state.sources.filter((s) => !s.hidden || s.id === editing?.sourceId)
 
   const save = async () => {
+    setSaveError('')
     const value = parseVnd(amount)
     setAmountError(value === null ? 'Nhập một số tiền hợp lệ, ví dụ 5.000.000.' : '')
     setSourceError(sourceId ? '' : 'Chọn nguồn thu.')
     if (value === null || !sourceId) return
-    await addIncome({ date, amount: value, sourceId, note })
+    if (editing) {
+      const failure = await updateIncome({ ...editing, date, amount: value, sourceId, note })
+      if (failure) {
+        setSaveError(failure)
+        return
+      }
+    } else {
+      await addIncome({ date, amount: value, sourceId, note, locked: lockNow })
+    }
     await props.onDone()
   }
 
   return (
     <div className="sheet-form">
-      <h2>Thêm khoản thu</h2>
+      <h2>{editing ? 'Sửa khoản thu' : 'Thêm khoản thu'}</h2>
       <MoneyInput label="Số tiền thu" value={amount} onChange={setAmount} error={amountError} />
       <div className="field">
         <label htmlFor="income-date">Ngày</label>
@@ -45,6 +61,13 @@ export default function AddIncome(props: { state: AppState; onDone: () => void |
         <label htmlFor="income-note">Ghi chú</label>
         <input id="income-note" value={note} onChange={(e) => setNote(e.target.value)} />
       </div>
+      {!editing && (
+        <label className="check">
+          <input type="checkbox" checked={lockNow} onChange={(e) => setLockNow(e.target.checked)} />
+          Chốt ngay (không sửa hoặc xóa được nữa)
+        </label>
+      )}
+      {saveError && <p className="error">{saveError}</p>}
       <button type="button" className="primary" onClick={save}>Lưu khoản thu</button>
     </div>
   )

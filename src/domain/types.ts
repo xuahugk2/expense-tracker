@@ -3,9 +3,9 @@ export type IsoDate = string
 
 export interface Purpose { id: string; name: string; hidden: boolean }
 export interface IncomeSource { id: string; name: string; hidden: boolean }
-export interface Income { id: string; date: IsoDate; amount: Vnd; sourceId: string; note: string }
+export interface Income { id: string; date: IsoDate; amount: Vnd; sourceId: string; note: string; locked?: boolean }
 export interface Allocation { purposeId: string; amount: Vnd }
-export interface Expense { id: string; date: IsoDate; time?: string; total: Vnd; note: string; allocations: Allocation[] }
+export interface Expense { id: string; date: IsoDate; time?: string; total: Vnd; note: string; allocations: Allocation[]; locked?: boolean }
 export interface Loan {
   id: string
   direction: 'borrow' | 'lend'

@@ -2,7 +2,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { resetDb } from '../../data/db'
-import { addPurpose, addSource, hidePurpose, loadState } from '../../data/repo'
+import { addExpense, addIncome, addPurpose, addSource, hidePurpose, loadState, lockExpense, lockIncome } from '../../data/repo'
 import AddExpense from './AddExpense'
 import AddIncome from './AddIncome'
 
@@ -132,5 +132,89 @@ describe('AddIncome', () => {
     const [saved] = (await loadState()).incomes
     expect(saved.amount).toBe(5_000_000)
     expect(saved.note).toBe('Tháng 12')
+  })
+})
+
+describe('lock on create', () => {
+  it('creates a spending entry open by default and locked when asked', async () => {
+    const state = await setup()
+    const first = vi.fn()
+    const { unmount } = render(<AddExpense state={state} onDone={first} />)
+    expect(screen.getByLabelText('Chốt ngay (không sửa hoặc xóa được nữa)')).not.toBeChecked()
+    await userEvent.type(screen.getByLabelText('Tổng số tiền'), '100.000')
+    await userEvent.selectOptions(screen.getByLabelText('Mục đích'), 'Ăn uống')
+    await userEvent.click(screen.getByRole('button', { name: 'Thêm mục đích' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Lưu khoản chi' }))
+    await waitFor(() => expect(first).toHaveBeenCalled())
+    expect((await loadState()).expenses[0].locked).toBe(false)
+    unmount()
+
+    const second = vi.fn()
+    render(<AddExpense state={state} onDone={second} />)
+    await userEvent.click(screen.getByLabelText('Chốt ngay (không sửa hoặc xóa được nữa)'))
+    await userEvent.type(screen.getByLabelText('Tổng số tiền'), '200.000')
+    await userEvent.selectOptions(screen.getByLabelText('Mục đích'), 'Ăn uống')
+    await userEvent.click(screen.getByRole('button', { name: 'Thêm mục đích' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Lưu khoản chi' }))
+    await waitFor(() => expect(second).toHaveBeenCalled())
+    expect((await loadState()).expenses.map((e) => e.locked).sort()).toEqual([false, true])
+  })
+
+  it('creates income open by default and locked when asked', async () => {
+    const state = await setup()
+    const onDone = vi.fn()
+    render(<AddIncome state={state} onDone={onDone} />)
+    expect(screen.getByLabelText('Chốt ngay (không sửa hoặc xóa được nữa)')).not.toBeChecked()
+    await userEvent.click(screen.getByLabelText('Chốt ngay (không sửa hoặc xóa được nữa)'))
+    await userEvent.type(screen.getByLabelText('Số tiền thu'), '5.000.000')
+    await userEvent.selectOptions(screen.getByLabelText('Nguồn thu'), 'Lương')
+    await userEvent.click(screen.getByRole('button', { name: 'Lưu khoản thu' }))
+    await waitFor(() => expect(onDone).toHaveBeenCalled())
+    expect((await loadState()).incomes[0].locked).toBe(true)
+  })
+})
+
+describe('editing', () => {
+  it('hides the lock option when editing', async () => {
+    const state = await setup()
+    const purpose = state.purposes[0]
+    const e = await addExpense({ date: '2026-12-11', total: 100_000, note: '', allocations: [{ purposeId: purpose.id, amount: 100_000 }] })
+    render(<AddExpense state={state} onDone={vi.fn()} editing={e} />)
+    expect(screen.queryByLabelText('Chốt ngay (không sửa hoặc xóa được nữa)')).not.toBeInTheDocument()
+  })
+
+  it('reports a locked row instead of saving an edit to it', async () => {
+    const state = await setup()
+    const purpose = state.purposes[0]
+    const e = await addExpense({ date: '2026-12-11', total: 100_000, note: 'cũ', allocations: [{ purposeId: purpose.id, amount: 100_000 }] })
+    await lockExpense(e.id)
+    const onDone = vi.fn()
+    render(<AddExpense state={state} onDone={onDone} editing={e} />)
+    await userEvent.type(screen.getByLabelText('Ghi chú'), ' mới')
+    await userEvent.click(screen.getByRole('button', { name: 'Lưu khoản chi' }))
+    expect(await screen.findByText('Khoản này đã chốt, không thể sửa.')).toBeInTheDocument()
+    expect(onDone).not.toHaveBeenCalled()
+    expect((await loadState()).expenses[0].note).toBe('cũ')
+  })
+
+  it('edits income, and reports a locked income', async () => {
+    const state = await setup()
+    const i = await addIncome({ date: '2026-12-01', amount: 5_000_000, sourceId: state.sources[0].id, note: '' })
+    const onDone = vi.fn()
+    render(<AddIncome state={state} onDone={onDone} editing={i} />)
+    expect(screen.getByText('Sửa khoản thu')).toBeInTheDocument()
+    const amount = screen.getByLabelText('Số tiền thu')
+    await userEvent.clear(amount)
+    await userEvent.type(amount, '6.000.000')
+    await userEvent.click(screen.getByRole('button', { name: 'Lưu khoản thu' }))
+    await waitFor(() => expect(onDone).toHaveBeenCalled())
+    expect((await loadState()).incomes[0].amount).toBe(6_000_000)
+
+    await lockIncome(i.id)
+    await userEvent.clear(amount)
+    await userEvent.type(amount, '7.000.000')
+    await userEvent.click(screen.getByRole('button', { name: 'Lưu khoản thu' }))
+    expect(await screen.findByText('Khoản này đã chốt, không thể sửa.')).toBeInTheDocument()
+    expect((await loadState()).incomes[0].amount).toBe(6_000_000)
   })
 })

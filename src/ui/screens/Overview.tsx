@@ -1,12 +1,16 @@
+import { useState } from 'react'
 import { computeBalance, totalExpense, totalIncome } from '../../domain/balance'
 import { formatVnd } from '../../domain/money'
 import { incomeBySource } from '../../domain/overview'
 import type { AppState } from '../../domain/types'
 import { Bar, StackedBar, colorAt } from '../components/Bars'
+import History from './History'
 
-export default function Overview({ state }: { state: AppState }) {
+export default function Overview({ state, reload }: { state: AppState; reload: () => void | Promise<void> }) {
+  const [showHistory, setShowHistory] = useState(false)
   const rows = incomeBySource(state.incomes, state.sources)
   const biggest = rows[0]?.amount ?? 1
+  if (showHistory) return <History state={state} reload={reload} onBack={() => setShowHistory(false)} />
   return (
     <div>
       <h1>Tổng quan</h1>
@@ -48,6 +52,7 @@ export default function Overview({ state }: { state: AppState }) {
           </>
         )}
       </section>
+      <button className="link-card" onClick={() => setShowHistory(true)}>Lịch sử thu chi</button>
     </div>
   )
 }

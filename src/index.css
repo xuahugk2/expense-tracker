@@ -67,3 +67,13 @@ p.total-line.card { margin-bottom: 12px; }
 .history { list-style: none; margin: 0 0 6px; padding: 0 0 0 12px; border-left: 2px solid var(--border); }
 .history li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; padding: 6px 0; border: 0; font-size: 13px; }
 .history .note { flex-basis: 100%; color: var(--muted); }
+.tag { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: var(--bg); color: var(--muted); }
+.lock { font-size: 12px; color: var(--muted); }
+.tx-list li { display: block; padding: 10px 0; }
+.tx-list p { margin: 2px 0; font-size: 14px; }
+.tx-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.tx-actions p { flex-basis: 100%; font-size: 13px; color: var(--muted); }
+.tx-list button, button.link, button.link-card { padding: 8px 14px; border: 0.5px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text); }
+button.link { margin-bottom: 8px; }
+button.link-card { width: 100%; margin-top: 4px; }
+.check { display: flex; align-items: center; gap: 8px; font-size: 14px; margin: 10px 0; }

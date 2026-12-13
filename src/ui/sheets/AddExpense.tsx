@@ -30,6 +30,7 @@ export default function AddExpense(props: {
   const [purposeError, setPurposeError] = useState('')
   const [rowError, setRowError] = useState('')
   const [saveError, setSaveError] = useState('')
+  const [lockNow, setLockNow] = useState(false)
 
   const totalValue = parseVnd(total) ?? 0
   const left = unallocated(totalValue, allocations)
@@ -73,8 +74,15 @@ export default function AddExpense(props: {
       return
     }
     const payload = { date, ...(time ? { time } : {}), total: value, note, allocations }
-    if (editing) await updateExpense({ ...payload, id: editing.id })
-    else await addExpense(payload)
+    if (editing) {
+      const failure = await updateExpense({ ...payload, id: editing.id })
+      if (failure) {
+        setSaveError(failure)
+        return
+      }
+    } else {
+      await addExpense({ ...payload, locked: lockNow })
+    }
     await props.onDone()
   }
 
@@ -129,6 +137,12 @@ export default function AddExpense(props: {
       <MoneyInput label="Số tiền mục đích" value={amount} onChange={setAmount} error={rowError} />
       <button type="button" onClick={addRow}>Thêm mục đích</button>
 
+      {!editing && (
+        <label className="check">
+          <input type="checkbox" checked={lockNow} onChange={(e) => setLockNow(e.target.checked)} />
+          Chốt ngay (không sửa hoặc xóa được nữa)
+        </label>
+      )}
       {saveError && <p className="error">{saveError}</p>}
       <button type="button" className="primary" onClick={save}>Lưu khoản chi</button>
     </div>

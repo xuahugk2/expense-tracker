@@ -70,6 +70,19 @@ describe('parseBackup', () => {
       expect(() => parseBackup(JSON.stringify(good)), String(bad)).toThrow(BackupError)
     }
   })
+  it('accepts the lock flag as a boolean and rejects anything else', async () => {
+    const good = await valid()
+    good.data.expenses[0].locked = true
+    good.data.incomes[0].locked = true
+    const parsed = parseBackup(JSON.stringify(good))
+    expect(parsed.expenses[0].locked).toBe(true)
+    expect(parsed.incomes[0].locked).toBe(true)
+    good.data.expenses[0].locked = 'yes'
+    expect(() => parseBackup(JSON.stringify(good))).toThrow(BackupError)
+    good.data.expenses[0].locked = false
+    good.data.incomes[0].locked = 1
+    expect(() => parseBackup(JSON.stringify(good))).toThrow(BackupError)
+  })
   it('rejects non-integer money', async () => {
     const good = await valid()
     good.data.initialBalance = 1.5
