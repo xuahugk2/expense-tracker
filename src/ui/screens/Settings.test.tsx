@@ -100,3 +100,10 @@ describe('backup', () => {
     await waitFor(async () => expect((await loadState()).expenses).toHaveLength(1))
   })
 })
+
+describe('app version', () => {
+  it('shows which version is running', () => {
+    render(<Harness initial={blank} />)
+    expect(screen.getByText(/^Phiên bản \d+\.\d+\.\d+$/)).toBeInTheDocument()
+  })
+})
