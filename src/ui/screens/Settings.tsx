@@ -123,6 +123,8 @@ export default function Settings({ state, reload }: { state: AppState; reload: (
           </div>
         )}
       </section>
+
+      <p className="muted version">Phiên bản {__APP_VERSION__}</p>
     </div>
   )
 }
