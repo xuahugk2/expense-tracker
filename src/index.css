@@ -125,3 +125,12 @@ p.total-line.card { margin-bottom: 12px; }
     .card, .sheet, .tabbar { background: rgba(32,30,74,.94); }
   }
 }
+
+/* overview: lent and owed summary */
+button.card.loan-summary { display: block; width: 100%; text-align: left; color: inherit; cursor: pointer; font: inherit; }
+.loan-title { display: block; font-size: 15px; font-weight: 600; margin-bottom: 10px; }
+.loan-cells { display: flex; gap: 8px; }
+.mini > span { display: block; }
+.mini .amount { font-size: 17px; font-weight: 600; margin-top: 2px; overflow-wrap: anywhere; }
+.mini.success .amount { color: var(--income); }
+.mini.warning .amount { color: var(--loan); }

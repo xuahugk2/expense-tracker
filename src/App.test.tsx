@@ -24,4 +24,10 @@ describe('App shell', () => {
     expect(screen.getByRole('button', { name: 'Thêm khoản chi' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Thêm khoản thu' })).toBeInTheDocument()
   })
+
+  it('opens Loans from the lent and owed summary on the overview', async () => {
+    render(<App />)
+    await userEvent.click(await screen.findByRole('button', { name: /^Vay nợ .*Đang cho vay/ }))
+    expect(await screen.findByRole('heading', { name: 'Vay nợ' })).toBeInTheDocument()
+  })
 })

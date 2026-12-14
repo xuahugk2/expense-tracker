@@ -1,12 +1,24 @@
 import { useState } from 'react'
 import { computeBalance, totalExpense, totalIncome } from '../../domain/balance'
 import { formatVnd } from '../../domain/money'
+import { iOwe, owedToMe } from '../../domain/loans'
 import { incomeBySource } from '../../domain/overview'
 import type { AppState } from '../../domain/types'
 import { Bar, StackedBar, colorAt } from '../components/Bars'
+import { riseProps } from '../motion'
 import History from './History'
 
-export default function Overview({ state, reload }: { state: AppState; reload: () => void | Promise<void> }) {
+/** Merges a base class name with the props from riseProps. */
+function cls(base: string, rise: ReturnType<typeof riseProps>) {
+  return { className: `${base} ${rise.className}`.trim(), style: rise.style }
+}
+
+export default function Overview(props: {
+  state: AppState
+  reload: () => void | Promise<void>
+  onOpenLoans: () => void
+}) {
+  const { state, reload } = props
   const [showHistory, setShowHistory] = useState(false)
   const rows = incomeBySource(state.incomes, state.sources)
   const biggest = rows[0]?.amount ?? 1
@@ -14,7 +26,7 @@ export default function Overview({ state, reload }: { state: AppState; reload: (
   return (
     <div>
       <h1>Tổng quan</h1>
-      <section className="card">
+      <section {...cls('card', riseProps(0))}>
         <p className="muted">Tiền đang có</p>
         <p className="big">{formatVnd(computeBalance(state))}</p>
         <div className="mini-row">
@@ -29,7 +41,21 @@ export default function Overview({ state, reload }: { state: AppState; reload: (
         </div>
       </section>
 
-      <section className="card">
+      <button {...cls('card loan-summary', riseProps(1))} onClick={props.onOpenLoans}>
+        <span className="loan-title">Vay nợ</span>{' '}
+        <span className="loan-cells">
+          <span className="mini success">
+            <span className="muted">Đang cho vay</span>
+            <span className="amount">{formatVnd(owedToMe(state.loans, state.payments))}</span>
+          </span>{' '}
+          <span className="mini warning">
+            <span className="muted">Đang nợ</span>
+            <span className="amount">{formatVnd(iOwe(state.loans, state.payments))}</span>
+          </span>
+        </span>
+      </button>
+
+      <section {...cls('card', riseProps(2))}>
         <h2>Thu theo nguồn</h2>
         {rows.length === 0 ? (
           <p className="muted">Chưa có khoản thu nào.</p>
@@ -52,7 +78,7 @@ export default function Overview({ state, reload }: { state: AppState; reload: (
           </>
         )}
       </section>
-      <button className="link-card" onClick={() => setShowHistory(true)}>Lịch sử thu chi</button>
+      <button {...cls('link-card', riseProps(3))} onClick={() => setShowHistory(true)}>Lịch sử thu chi</button>
     </div>
   )
 }

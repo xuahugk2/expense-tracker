@@ -36,7 +36,7 @@ export default function App() {
     <div className="app">
       <main className="screen">
         {state && tab === 'loans' && <Loans state={state} reload={reload} />}
-        {state && tab === 'overview' && <Overview state={state} reload={reload} />}
+        {state && tab === 'overview' && <Overview state={state} reload={reload} onOpenLoans={() => setTab('loans')} />}
         {state && tab === 'stats' && <Stats state={state} />}
         {state && tab === 'settings' && <Settings state={state} reload={reload} />}
       </main>
