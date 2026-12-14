@@ -17,4 +17,11 @@ describe('Sheet', () => {
     await userEvent.click(screen.getByRole('dialog').parentElement!)
     expect(onClose).toHaveBeenCalledTimes(1)
   })
+
+  it('can ignore taps on the backdrop so a half-filled form is not lost', async () => {
+    const onClose = vi.fn()
+    render(<Sheet label="Thêm khoản" onClose={onClose} closeOnBackdrop={false}><p>nội dung</p></Sheet>)
+    await userEvent.click(screen.getByRole('dialog').parentElement!)
+    expect(onClose).not.toHaveBeenCalled()
+  })
 })

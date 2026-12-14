@@ -42,7 +42,7 @@ export default function App() {
       </main>
       <TabBar tab={tab} onSelect={setTab} onAdd={() => setSheet('choose')} />
       {sheet && (
-        <Sheet label="Thêm khoản" onClose={() => setSheet(null)}>
+        <Sheet label="Thêm khoản" onClose={() => setSheet(null)} closeOnBackdrop={sheet === 'choose'}>
           {sheet === 'choose' && (
             <>
               <button className="primary" onClick={() => setSheet('expense')}>Thêm khoản chi</button>

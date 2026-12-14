@@ -30,4 +30,18 @@ describe('App shell', () => {
     await userEvent.click(await screen.findByRole('button', { name: /^Vay nợ .*Đang cho vay/ }))
     expect(await screen.findByRole('heading', { name: 'Vay nợ' })).toBeInTheDocument()
   })
+
+  it('closes the chooser from the backdrop but keeps a form open when tapping outside it', async () => {
+    render(<App />)
+    const plus = screen.getByRole('button', { name: 'Thêm khoản thu hoặc chi' })
+    await userEvent.click(plus)
+    await userEvent.click(screen.getByRole('dialog').parentElement!)
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+
+    await userEvent.click(plus)
+    await userEvent.click(screen.getByRole('button', { name: 'Thêm khoản chi' }))
+    await screen.findByRole('button', { name: 'Lưu khoản chi' })
+    await userEvent.click(screen.getByRole('dialog').parentElement!)
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+  })
 })

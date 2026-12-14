@@ -97,6 +97,7 @@ describe('accessibility and robustness rules in the stylesheet', () => {
   it('keeps big amounts inside the card and the tab bar above the home indicator', () => {
     expect(css).toMatch(/\.big[^{]*\{[^}]*font-size:\s*clamp\(/)
     expect(css).toMatch(/\.big[^{]*\{[^}]*overflow-wrap:\s*anywhere/)
+    expect(css).toMatch(/\.card[^{]*\{[^}]*overflow-wrap:\s*break-word/)
     expect(css).toMatch(/\.tabbar[^{]*\{[^}]*env\(safe-area-inset-bottom/)
   })
 
