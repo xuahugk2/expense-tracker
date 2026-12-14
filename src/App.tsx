@@ -6,6 +6,7 @@ import Loans from './ui/screens/Loans'
 import Overview from './ui/screens/Overview'
 import Settings from './ui/screens/Settings'
 import Stats from './ui/screens/Stats'
+import Sheet from './ui/components/Sheet'
 import TabBar from './ui/components/TabBar'
 import type { TabId } from './ui/tabs'
 import AddExpense from './ui/sheets/AddExpense'
@@ -41,19 +42,17 @@ export default function App() {
       </main>
       <TabBar tab={tab} onSelect={setTab} onAdd={() => setSheet('choose')} />
       {sheet && (
-        <div className="sheet-backdrop">
-          <div className="sheet" role="dialog" aria-label="Thêm khoản">
-            {sheet === 'choose' && (
-              <>
-                <button className="primary" onClick={() => setSheet('expense')}>Thêm khoản chi</button>
-                <button className="primary" onClick={() => setSheet('income')}>Thêm khoản thu</button>
-              </>
-            )}
-            {sheet === 'expense' && state && <AddExpense state={state} onDone={finishSheet} />}
-            {sheet === 'income' && state && <AddIncome state={state} onDone={finishSheet} />}
-            <button onClick={() => setSheet(null)}>Đóng</button>
-          </div>
-        </div>
+        <Sheet label="Thêm khoản" onClose={() => setSheet(null)}>
+          {sheet === 'choose' && (
+            <>
+              <button className="primary" onClick={() => setSheet('expense')}>Thêm khoản chi</button>
+              <button className="primary" onClick={() => setSheet('income')}>Thêm khoản thu</button>
+            </>
+          )}
+          {sheet === 'expense' && state && <AddExpense state={state} onDone={finishSheet} />}
+          {sheet === 'income' && state && <AddIncome state={state} onDone={finishSheet} />}
+          <button onClick={() => setSheet(null)}>Đóng</button>
+        </Sheet>
       )}
     </div>
   )
