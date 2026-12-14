@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { toIsoDate } from '../../domain/dates'
 import { formatVnd } from '../../domain/money'
+import { riseClass } from '../motion'
 import { borrowCostInRange, periodRange, purposeHistory, shiftPeriod, spendByPurpose, type PeriodKind } from '../../domain/stats'
 import type { AppState, IsoDate } from '../../domain/types'
 
@@ -40,20 +41,20 @@ export default function Stats({ state, today }: { state: AppState; today?: IsoDa
   return (
     <div>
       <h1>Thống kê</h1>
-      <div className="segmented" role="group" aria-label="Khoảng thời gian">
+      <div {...riseClass('segmented', 0)} role="group" aria-label="Khoảng thời gian">
         {KINDS.map((k) => (
           <button key={k.kind} aria-pressed={kind === k.kind} onClick={() => setKind(k.kind)}>
             {k.label}
           </button>
         ))}
       </div>
-      <div className="period-nav">
+      <div {...riseClass('period-nav', 1)}>
         <button aria-label="Kỳ trước" onClick={() => setAnchor(shiftPeriod(kind, anchor, -1))}>‹</button>
         <strong>{labelFor(kind, range.start, range.end)}</strong>
         <button aria-label="Kỳ sau" onClick={() => setAnchor(shiftPeriod(kind, anchor, 1))}>›</button>
       </div>
 
-      <section className="card">
+      <section {...riseClass('card', 2)}>
         <h2>Chi theo mục đích</h2>
         {rows.length === 0 ? (
           <p className="muted">Chưa có khoản chi trong kỳ này.</p>
@@ -91,7 +92,7 @@ export default function Stats({ state, today }: { state: AppState; today?: IsoDa
         )}
       </section>
 
-      <p className="total-line card">
+      <p {...riseClass('total-line card', 3)}>
         <span>Chi phí vay</span> <strong>{formatVnd(cost)}</strong>
       </p>
     </div>

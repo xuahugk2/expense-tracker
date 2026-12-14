@@ -168,3 +168,18 @@ describe('editing', () => {
     expect((await db.incomes.toArray()).find((i) => i.id === i1.id)?.amount).toBe(5_000_000)
   })
 })
+
+describe('motion', () => {
+  it('only the first eight rows rise, in order', () => {
+    const incomes = Array.from({ length: 10 }, (_, i) => ({
+      id: `i${i}`, date: `2026-12-${String(10 - i).padStart(2, '0')}`, amount: 1000 * (i + 1), sourceId: 's', note: `ghi chú ${i}`,
+    }))
+    const state: AppState = {
+      initialBalance: 0, purposes: [], sources: [{ id: 's', name: 'Lương', hidden: false }], incomes, expenses: [], loans: [], payments: [],
+    }
+    render(<History state={state} reload={() => {}} onBack={() => {}} />)
+    const rows = screen.getAllByRole('listitem')
+    expect(rows.map((r) => r.classList.contains('rise'))).toEqual([true, true, true, true, true, true, true, true, false, false])
+    expect(rows.slice(0, 8).map((r) => r.style.getPropertyValue('--i'))).toEqual(['0', '1', '2', '3', '4', '5', '6', '7'])
+  })
+})

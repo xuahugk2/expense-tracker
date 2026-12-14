@@ -4,6 +4,7 @@ import { iOwe, outstanding, owedToMe, splitLoans } from '../../domain/loans'
 import { formatVnd } from '../../domain/money'
 import type { AppState, Loan, Payment } from '../../domain/types'
 import { Bar } from '../components/Bars'
+import { riseClass } from '../motion'
 import AddLoan from '../sheets/AddLoan'
 import AddPayment from '../sheets/AddPayment'
 
@@ -20,12 +21,12 @@ export default function Loans({ state, reload }: { state: AppState; reload: () =
   const { active, settled } = splitLoans(state.loans, state.payments)
   const paymentsOf = (loan: Loan) => state.payments.filter((p) => p.loanId === loan.id)
 
-  const renderCard = (loan: Loan, readOnly: boolean) => {
+  const renderCard = (loan: Loan, readOnly: boolean, index = Number.MAX_SAFE_INTEGER) => {
     const pays = paymentsOf(loan)
     const left = outstanding(loan, state.payments)
     const paidPercent = loan.repayable > 0 ? ((loan.repayable - left) / loan.repayable) * 100 : 100
     return (
-      <article key={loan.id} className="card loan-card">
+      <article key={loan.id} {...riseClass('card loan-card', index)}>
         <div className="source-head">
           <strong className="grow">{loan.person}</strong>
           <span>còn {formatVnd(left)}</span>
@@ -79,17 +80,18 @@ export default function Loans({ state, reload }: { state: AppState; reload: () =
     )
   }
 
+  let order = 1
   const section = (title: string, loans: Loan[]) => (
     <section>
       <h2>{title}</h2>
-      {loans.length === 0 ? <p className="muted">Chưa có khoản nào.</p> : loans.map((l) => renderCard(l, false))}
+      {loans.length === 0 ? <p className="muted">Chưa có khoản nào.</p> : loans.map((l) => renderCard(l, false, order++))}
     </section>
   )
 
   return (
     <div>
       <h1>Vay nợ</h1>
-      <div className="mini-row totals">
+      <div {...riseClass('mini-row totals', 0)}>
         <div className="mini success">
           <p className="muted">Người khác nợ bạn</p>
           <p>{formatVnd(owedToMe(state.loans, state.payments))}</p>

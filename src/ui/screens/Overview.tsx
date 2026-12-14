@@ -5,13 +5,8 @@ import { iOwe, owedToMe } from '../../domain/loans'
 import { incomeBySource } from '../../domain/overview'
 import type { AppState } from '../../domain/types'
 import { Bar, StackedBar, colorAt } from '../components/Bars'
-import { riseProps } from '../motion'
+import { riseClass } from '../motion'
 import History from './History'
-
-/** Merges a base class name with the props from riseProps. */
-function cls(base: string, rise: ReturnType<typeof riseProps>) {
-  return { className: `${base} ${rise.className}`.trim(), style: rise.style }
-}
 
 export default function Overview(props: {
   state: AppState
@@ -26,7 +21,7 @@ export default function Overview(props: {
   return (
     <div>
       <h1>Tổng quan</h1>
-      <section {...cls('card', riseProps(0))}>
+      <section {...riseClass('card', 0)}>
         <p className="muted">Tiền đang có</p>
         <p className="big">{formatVnd(computeBalance(state))}</p>
         <div className="mini-row">
@@ -41,7 +36,7 @@ export default function Overview(props: {
         </div>
       </section>
 
-      <button {...cls('card loan-summary', riseProps(1))} onClick={props.onOpenLoans}>
+      <button {...riseClass('card loan-summary', 1)} onClick={props.onOpenLoans}>
         <span className="loan-title">Vay nợ</span>{' '}
         <span className="loan-cells">
           <span className="mini success">
@@ -55,7 +50,7 @@ export default function Overview(props: {
         </span>
       </button>
 
-      <section {...cls('card', riseProps(2))}>
+      <section {...riseClass('card', 2)}>
         <h2>Thu theo nguồn</h2>
         {rows.length === 0 ? (
           <p className="muted">Chưa có khoản thu nào.</p>
@@ -78,7 +73,7 @@ export default function Overview(props: {
           </>
         )}
       </section>
-      <button {...cls('link-card', riseProps(3))} onClick={() => setShowHistory(true)}>Lịch sử thu chi</button>
+      <button {...riseClass('link-card', 3)} onClick={() => setShowHistory(true)}>Lịch sử thu chi</button>
     </div>
   )
 }
