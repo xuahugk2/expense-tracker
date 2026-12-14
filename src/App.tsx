@@ -6,17 +6,12 @@ import Loans from './ui/screens/Loans'
 import Overview from './ui/screens/Overview'
 import Settings from './ui/screens/Settings'
 import Stats from './ui/screens/Stats'
+import TabBar from './ui/components/TabBar'
+import type { TabId } from './ui/tabs'
 import AddExpense from './ui/sheets/AddExpense'
 import AddIncome from './ui/sheets/AddIncome'
 
-export type TabId = 'overview' | 'stats' | 'loans' | 'settings'
-
-const TABS: { id: TabId; label: string }[] = [
-  { id: 'overview', label: 'Tổng quan' },
-  { id: 'stats', label: 'Thống kê' },
-  { id: 'loans', label: 'Vay nợ' },
-  { id: 'settings', label: 'Cài đặt' },
-]
+export type { TabId }
 
 export default function App() {
   const [tab, setTab] = useState<TabId>('overview')
@@ -44,15 +39,7 @@ export default function App() {
         {state && tab === 'stats' && <Stats state={state} />}
         {state && tab === 'settings' && <Settings state={state} reload={reload} />}
       </main>
-      <nav className="tabbar" aria-label="Điều hướng chính">
-        {TABS.slice(0, 2).map((t) => (
-          <TabButton key={t.id} tab={t} active={tab === t.id} onSelect={setTab} />
-        ))}
-        <button className="fab" aria-label="Thêm khoản thu hoặc chi" onClick={() => setSheet('choose')}>+</button>
-        {TABS.slice(2).map((t) => (
-          <TabButton key={t.id} tab={t} active={tab === t.id} onSelect={setTab} />
-        ))}
-      </nav>
+      <TabBar tab={tab} onSelect={setTab} onAdd={() => setSheet('choose')} />
       {sheet && (
         <div className="sheet-backdrop">
           <div className="sheet" role="dialog" aria-label="Thêm khoản">
@@ -69,21 +56,5 @@ export default function App() {
         </div>
       )}
     </div>
-  )
-}
-
-function TabButton(props: {
-  tab: { id: TabId; label: string }
-  active: boolean
-  onSelect: (id: TabId) => void
-}) {
-  return (
-    <button
-      className={props.active ? 'tab active' : 'tab'}
-      aria-current={props.active ? 'page' : undefined}
-      onClick={() => props.onSelect(props.tab.id)}
-    >
-      {props.tab.label}
-    </button>
   )
 }
