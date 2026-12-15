@@ -1,4 +1,5 @@
 import { useId, useState } from 'react'
+import { riseClass } from '../motion'
 
 interface Item { id: string; name: string; hidden: boolean }
 
@@ -10,6 +11,7 @@ export default function ListManager(props: {
   onAdd: (name: string) => Promise<void>
   onRename: (id: string, name: string) => Promise<void>
   onHide: (id: string) => Promise<void>
+  riseIndex?: number
 }) {
   const inputId = useId()
   const [name, setName] = useState('')
@@ -42,7 +44,7 @@ export default function ListManager(props: {
   }
 
   return (
-    <section className="card">
+    <section {...riseClass('card', props.riseIndex ?? Number.MAX_SAFE_INTEGER)}>
       <h2>{props.title}</h2>
       <ul className="plain-list">
         {active.map((i) => (

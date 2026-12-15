@@ -4,6 +4,7 @@ import { formatVnd } from '../../domain/money'
 import type { AppState, Expense, Income } from '../../domain/types'
 import AddExpense from '../sheets/AddExpense'
 import AddIncome from '../sheets/AddIncome'
+import { riseClass } from '../motion'
 
 type Item = { kind: 'income'; row: Income } | { kind: 'expense'; row: Expense }
 type Filter = 'all' | 'income' | 'expense'
@@ -66,7 +67,7 @@ export default function History(props: {
         <p className="muted">Chưa có khoản thu chi nào.</p>
       ) : (
         <ul className="plain-list tx-list">
-          {items.map((item) => {
+          {items.map((item, index) => {
             const { row } = item
             const locked = row.locked === true
             if (editing === row.id) {
@@ -84,7 +85,7 @@ export default function History(props: {
             const when =
               item.kind === 'expense' && item.row.time ? `${dmy(row.date)} ${item.row.time}` : dmy(row.date)
             return (
-              <li key={row.id}>
+              <li key={row.id} {...riseClass('', index)}>
                 <div className="source-head">
                   <span className="tag">{item.kind === 'income' ? 'Thu' : 'Chi'}</span>
                   <strong className="grow">{formatVnd(item.kind === 'income' ? item.row.amount : item.row.total)}</strong>

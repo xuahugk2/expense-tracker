@@ -128,3 +128,15 @@ describe('deleting loans', () => {
     expect((await loadState()).loans).toHaveLength(1)
   })
 })
+
+describe('motion', () => {
+  it('rises the totals first and then each open loan, never more than eight in all', () => {
+    const loans = Array.from({ length: 10 }, (_, i) => ({
+      id: `l${i}`, direction: 'lend' as const, person: `Người ${i}`, principal: 1_000_000, repayable: 1_000_000, date: '2026-12-01',
+    }))
+    const state: AppState = { initialBalance: 0, purposes: [], sources: [], incomes: [], expenses: [], loans, payments: [] }
+    const { container } = render(<Loans state={state} reload={() => {}} />)
+    const order = Array.from(container.querySelectorAll<HTMLElement>('.rise')).map((e) => e.style.getPropertyValue('--i'))
+    expect(order).toEqual(['0', '1', '2', '3', '4', '5', '6', '7'])
+  })
+})

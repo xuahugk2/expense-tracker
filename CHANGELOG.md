@@ -2,6 +2,17 @@
 
 Quy tắc đánh số: MAJOR.MINOR.PATCH, đang ở 0.x. `feat` tăng MINOR; `fix`, `hotfix`, `perf` tăng PATCH; mỗi pull request tương ứng một phiên bản.
 
+## [0.4.0] - 2026-12-13
+
+### Thêm
+- Màn Tổng quan có thẻ Vay nợ ngay dưới số dư: số đang cho vay và số đang nợ; bấm vào để mở tab Vay nợ.
+- Thanh menu dưới dạng viên kính nổi, chỉ có icon trong các nút tròn.
+
+### Đổi
+- Giao diện kính mờ pastel, tự đổi giữa bản sáng và bản tối theo iPhone; thanh trạng thái đổi màu theo.
+- Chuyển động: các khối trồi lên từ dưới lên khi mở app và đổi tab (tối đa 8 khối đầu); bảng nhập trượt lên; tắt khi iPhone bật Giảm chuyển động.
+- Số tiền dùng chữ số rộng đều; số dư lớn tự thu nhỏ khi quá dài.
+
 ## [0.3.0] - 2026-12-12
 
 ### Thêm
