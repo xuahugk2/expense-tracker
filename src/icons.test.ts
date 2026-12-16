@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
 const source = readFileSync('design/icon.svg', 'utf8')
@@ -38,5 +38,24 @@ describe('exported icon files', () => {
     expect(favicon).toContain('#9ec4ff')
     expect(favicon).toMatch(/rx="27"/)
     expect(favicon).not.toContain('#863bff')
+  })
+})
+
+describe('icons wired into the app', () => {
+  const html = readFileSync('index.html', 'utf8')
+  const viteConfig = readFileSync('vite.config.ts', 'utf8')
+
+  it('points the iPhone home-screen icon at the dedicated 180 px file', () => {
+    expect(html).toMatch(/<link[^>]*rel="apple-touch-icon"[^>]*href="\/apple-touch-icon\.png"/)
+  })
+
+  it('only mentions icon files that exist in public/', () => {
+    const fromHtml = [...html.matchAll(/<link[^>]*rel="(?:icon|apple-touch-icon)"[^>]*href="\/([^"]+)"/g)].map((m) => m[1])
+    const fromManifest = [...viteConfig.matchAll(/src:\s*'([^']+\.(?:png|svg))'/g)].map((m) => m[1])
+    const fromAssets = [...(viteConfig.match(/includeAssets:\s*\[([^\]]*)\]/)?.[1] ?? '').matchAll(/'([^']+)'/g)].map((m) => m[1])
+    const files = [...fromHtml, ...fromManifest, ...fromAssets]
+    expect(files.length).toBeGreaterThanOrEqual(5)
+    for (const file of files) expect(existsSync(`public/${file}`), file).toBe(true)
+    expect(fromAssets).toContain('apple-touch-icon.png')
   })
 })
