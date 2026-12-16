@@ -18,3 +18,25 @@ describe('icon source drawing', () => {
     for (const color of ['#9ec4ff', '#9a86ff', '#ff9fcb']) expect(source).toContain(color)
   })
 })
+
+describe('exported icon files', () => {
+  it.each([
+    ['apple-touch-icon.png', 180],
+    ['icon-192.png', 192],
+    ['icon-512.png', 512],
+  ])('%s is %i px square with no alpha channel', (file, size) => {
+    const png = readFileSync(`public/${file}`)
+    expect(png.subarray(1, 4).toString('ascii')).toBe('PNG')
+    expect(png.readUInt32BE(16)).toBe(size)
+    expect(png.readUInt32BE(20)).toBe(size)
+    expect([0, 2, 3]).toContain(png[25]) // 4 = grey+alpha and 6 = RGBA would let iPhone paint black behind it
+  })
+
+  it('has a favicon drawn from the same wallet art, not the Vite template', () => {
+    const favicon = readFileSync('public/favicon.svg', 'utf8')
+    expect(favicon).toMatch(/<linearGradient/)
+    expect(favicon).toContain('#9ec4ff')
+    expect(favicon).toMatch(/rx="27"/)
+    expect(favicon).not.toContain('#863bff')
+  })
+})
