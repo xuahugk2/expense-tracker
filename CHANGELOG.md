@@ -2,6 +2,12 @@
 
 Quy tắc đánh số: MAJOR.MINOR.PATCH, đang ở 0.x. `feat` tăng MINOR; `fix`, `hotfix`, `perf` tăng PATCH; mỗi pull request tương ứng một phiên bản.
 
+## [0.4.1] - 2026-12-15
+
+### Đổi
+- Icon app mới: cái ví kính mờ có tờ tiền ló ra, nền chuyển sắc pastel xanh, tím, hồng. Icon màn hình chính iPhone có file riêng 180px.
+- Favicon thẻ trình duyệt dùng cùng hình cái ví, thay cho logo mẫu.
+
 ## [0.4.0] - 2026-12-13
 
 ### Thêm
