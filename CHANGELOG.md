@@ -2,6 +2,20 @@
 
 Quy tắc đánh số: MAJOR.MINOR.PATCH, đang ở 0.x. `feat` tăng MINOR; `fix`, `hotfix`, `perf` tăng PATCH; mỗi pull request tương ứng một phiên bản.
 
+## [0.5.0] - 2026-12-24
+
+### Thêm
+- Theo dõi riêng Tiền đang có trong tài khoản và Tiền mặt; Tổng cộng là tổng của hai số dư.
+- Thiết lập Tiền mặt ban đầu trong Cài đặt; khi ghi khoản chi có thể chọn trừ từ tài khoản hoặc tiền mặt.
+- Ghi nhận chuyển tiền hai chiều Rút/Gửi, gồm ngày, số tiền, ghi chú, phí rút và tùy chọn chốt ngay.
+- Lọc lịch sử theo Rút/Gửi; khoản chi từ tiền mặt có nhãn riêng. Thống kê phí rút tiền riêng, không cộng vào chi theo mục đích.
+- Kiểm tra số dư khi lưu khoản chi tiền mặt và lần chuyển; chặn sửa hoặc xóa nếu làm số dư tài khoản hay tiền mặt âm.
+
+### Đổi
+- Tổng quan hiển thị Tiền mặt, Tổng cộng, Tổng thu và Tổng chi trong các ô cân đối.
+- Tăng version ứng dụng lên 0.5.0.
+- Sao lưu bao gồm số dư tiền mặt ban đầu và lịch sử chuyển; vẫn hỗ trợ nhập sao lưu cũ, xem các khoản chi cũ là chi từ tài khoản.
+
 ## [0.4.1] - 2026-12-15
 
 ### Đổi
