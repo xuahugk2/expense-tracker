@@ -3,7 +3,7 @@ import { db, resetDb } from './db'
 import {
   addExpense, addIncome, addLoan, addPayment, addPurpose, addSource, deleteExpense, deleteIncome, deleteLoan,
   deletePayment, hidePurpose, loadState, lockExpense, lockIncome, renamePurpose, setInitialBalance,
-  updateExpense, updateIncome,
+  updateExpense, updateIncome, addTransfer, deleteTransfer, lockTransfer, setInitialCashBalance, updateTransfer,
 } from './repo'
 
 beforeEach(async () => {
@@ -14,6 +14,10 @@ describe('settings and lists', () => {
   it('stores the initial balance', async () => {
     await setInitialBalance(5_000_000)
     expect((await loadState()).initialBalance).toBe(5_000_000)
+  })
+  it('stores a separate initial cash balance', async () => {
+    await setInitialCashBalance(700_000)
+    expect((await loadState()).initialCashBalance).toBe(700_000)
   })
   it('hides a purpose instead of deleting it, and renames it', async () => {
     const p = await addPurpose('Ăn uống')
@@ -26,11 +30,54 @@ describe('settings and lists', () => {
 
 describe('expenses', () => {
   it('adds, updates and deletes', async () => {
+    await setInitialBalance(2_000_000)
     const e = await addExpense({ date: '2026-12-11', total: 1_000_000, note: 'Siêu thị', allocations: [{ purposeId: 'x', amount: 1_000_000 }] })
     await updateExpense({ ...e, note: 'Siêu thị lớn' })
     expect((await loadState()).expenses[0].note).toBe('Siêu thị lớn')
     await deleteExpense(e.id)
     expect((await loadState()).expenses).toEqual([])
+  })
+
+  it('enforces the cash spending limit in the database and accepts an exact balance', async () => {
+    await setInitialCashBalance(100)
+    await expect(addExpense({ date: '2026-12-11', total: 101, note: '', allocations: [], paidFrom: 'cash' }))
+      .rejects.toThrow('Số tiền vượt quá Tiền mặt hiện có.')
+    await addExpense({ date: '2026-12-11', total: 100, note: '', allocations: [], paidFrom: 'cash' })
+    expect((await loadState()).expenses).toHaveLength(1)
+  })
+
+  it('refuses an income edit or deletion that makes the account negative', async () => {
+    const source = await addSource('Lương')
+    const income = await addIncome({ date: '2026-12-01', amount: 100, sourceId: source.id, note: '' })
+    await addExpense({ date: '2026-12-02', total: 100, note: '', allocations: [] })
+    expect(await updateIncome({ ...income, amount: 99 })).toContain('bị âm')
+    expect(await deleteIncome(income.id)).toContain('bị âm')
+    expect((await loadState()).incomes[0].amount).toBe(100)
+  })
+
+  it('prevents edits and deletion that would leave either balance negative', async () => {
+    await setInitialBalance(100)
+    await setInitialCashBalance(0)
+    const out = await addTransfer({ direction: 'withdraw', date: '2026-12-01', amount: 100, fee: 0, note: '' })
+    const cashExpense = await addExpense({ date: '2026-12-02', total: 100, note: '', allocations: [], paidFrom: 'cash' })
+    expect(await updateTransfer({ ...out, amount: 101 })).toContain('số dư')
+    expect(await deleteTransfer(out.id)).toContain('số dư')
+    expect((await loadState()).transfers?.[0].amount).toBe(100)
+    expect((await loadState()).expenses[0].id).toBe(cashExpense.id)
+  })
+})
+
+describe('transfers', () => {
+  it('allows exact withdrawal plus fee, limits deposits to cash, and locks permanently', async () => {
+    await setInitialBalance(101)
+    await setInitialCashBalance(100)
+    const withdrawal = await addTransfer({ direction: 'withdraw', date: '2026-12-01', amount: 100, fee: 1, note: '' })
+    await expect(addTransfer({ direction: 'deposit', date: '2026-12-02', amount: 201, fee: 0, note: '' }))
+      .rejects.toThrow('Số tiền vượt quá Tiền mặt hiện có.')
+    expect(await updateTransfer({ ...withdrawal, fee: 2 })).toContain('số dư')
+    expect(await lockTransfer(withdrawal.id)).toBeNull()
+    expect(await updateTransfer({ ...withdrawal, note: 'đổi' })).toBe('Khoản này đã chốt, không thể sửa.')
+    expect(await deleteTransfer(withdrawal.id)).toBe('Khoản này đã chốt, không thể xóa.')
   })
 })
 
@@ -60,6 +107,7 @@ describe('locking', () => {
   })
 
   it('refuses to edit or delete a locked expense, and keeps it unchanged', async () => {
+    await setInitialBalance(200_000)
     const e = await addExpense(expense)
     expect(await lockExpense(e.id)).toBeNull()
     expect(await updateExpense({ ...e, note: 'đổi', locked: false })).toBe('Khoản này đã chốt, không thể sửa.')
@@ -79,6 +127,7 @@ describe('locking', () => {
   })
 
   it('does not let an update lock or unlock a row', async () => {
+    await setInitialBalance(200_000)
     const e = await addExpense(expense)
     expect(await updateExpense({ ...e, note: 'x', locked: true })).toBeNull()
     const [row] = (await loadState()).expenses
@@ -87,6 +136,7 @@ describe('locking', () => {
   })
 
   it('edits and deletes open rows, and treats rows saved before locks existed as open', async () => {
+    await setInitialBalance(100_000)
     await db.expenses.add({ id: 'old', date: '2026-11-01', total: 10_000, note: '', allocations: [] })
     expect(await updateExpense({ id: 'old', date: '2026-11-01', total: 20_000, note: '', allocations: [] })).toBeNull()
     expect((await loadState()).expenses[0].total).toBe(20_000)

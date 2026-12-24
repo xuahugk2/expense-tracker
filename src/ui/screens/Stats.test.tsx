@@ -107,9 +107,21 @@ describe('Stats', () => {
     expect(within(row('Gia dụng')).getByRole('listitem')).toHaveTextContent('500.000₫')
   })
 
+  it('shows withdrawal fees separately from purpose spending', () => {
+    render(<Stats state={{
+      ...state,
+      transfers: [
+        { id: 't1', direction: 'withdraw', date: '2026-12-02', amount: 1_000, fee: 25, note: '' },
+        { id: 't2', direction: 'deposit', date: '2026-12-03', amount: 1_000, fee: 0, note: '' },
+      ],
+    }} today="2026-12-08" />)
+    expect(screen.getByText('Phí rút tiền').nextElementSibling).toHaveTextContent('25₫')
+    expect(screen.getByText('Tổng chi theo mục đích').nextElementSibling).toHaveTextContent('1.100.000₫')
+  })
+
   it('rises its blocks in order, starting with no delay, and never more than eight', () => {
     const { container } = render(<Stats state={state} today="2026-12-11" />)
     const order = Array.from(container.querySelectorAll<HTMLElement>('.rise')).map((e) => e.style.getPropertyValue('--i'))
-    expect(order).toEqual(['0', '1', '2', '3'])
+    expect(order).toEqual(['0', '1', '2', '3', '4'])
   })
 })

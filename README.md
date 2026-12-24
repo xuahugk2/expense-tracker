@@ -30,3 +30,9 @@ If you are developing a production application, we recommend enabling type-aware
 ```
 
 See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+
+## Cash and transfers
+
+The app tracks account funds and cash separately. Expenses can be deducted from either source; withdrawals and deposits between them are recorded separately and are not counted as income or expenses. Withdrawal fees are reported separately in statistics and reduce the combined total.
+
+Set the initial cash balance in Settings. Backups include this balance, each expense's payment source, and transfer history. When importing an older backup, expenses are treated as account-funded and the initial cash balance defaults to zero.

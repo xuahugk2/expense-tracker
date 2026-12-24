@@ -11,13 +11,14 @@ import TabBar from './ui/components/TabBar'
 import type { TabId } from './ui/tabs'
 import AddExpense from './ui/sheets/AddExpense'
 import AddIncome from './ui/sheets/AddIncome'
+import AddTransfer from './ui/sheets/AddTransfer'
 
 export type { TabId }
 
 export default function App() {
   const [tab, setTab] = useState<TabId>('overview')
   const [state, setState] = useState<AppState | null>(null)
-  const [sheet, setSheet] = useState<null | 'choose' | 'expense' | 'income'>(null)
+  const [sheet, setSheet] = useState<null | 'choose' | 'expense' | 'income' | 'transfer'>(null)
 
   const reload = useCallback(async () => {
     setState(await loadState())
@@ -36,13 +37,13 @@ export default function App() {
     <div className="app">
       <main className="screen">
         {state && tab === 'loans' && <Loans state={state} reload={reload} />}
-        {state && tab === 'overview' && <Overview state={state} reload={reload} onOpenLoans={() => setTab('loans')} />}
+        {state && tab === 'overview' && <Overview state={state} reload={reload} onOpenLoans={() => setTab('loans')} onOpenTransfer={() => setSheet('transfer')} />}
         {state && tab === 'stats' && <Stats state={state} />}
         {state && tab === 'settings' && <Settings state={state} reload={reload} />}
       </main>
       <TabBar tab={tab} onSelect={setTab} onAdd={() => setSheet('choose')} />
       {sheet && (
-        <Sheet label="Thêm khoản" onClose={() => setSheet(null)} closeOnBackdrop={sheet === 'choose'}>
+        <Sheet label={sheet === 'transfer' ? 'Chuyển tiền' : 'Thêm khoản'} onClose={() => setSheet(null)} closeOnBackdrop={sheet === 'choose'}>
           {sheet === 'choose' && (
             <>
               <button className="primary" onClick={() => setSheet('expense')}>Thêm khoản chi</button>
@@ -51,6 +52,7 @@ export default function App() {
           )}
           {sheet === 'expense' && state && <AddExpense state={state} onDone={finishSheet} />}
           {sheet === 'income' && state && <AddIncome state={state} onDone={finishSheet} />}
+          {sheet === 'transfer' && <AddTransfer onDone={finishSheet} />}
           <button onClick={() => setSheet(null)}>Đóng</button>
         </Sheet>
       )}

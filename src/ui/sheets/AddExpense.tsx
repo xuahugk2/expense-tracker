@@ -23,6 +23,7 @@ export default function AddExpense(props: {
   const [date, setDate] = useState(editing?.date ?? toIsoDate(new Date()))
   const [time, setTime] = useState(editing ? (editing.time ?? '') : nowTime())
   const [note, setNote] = useState(editing?.note ?? '')
+  const [paidFrom, setPaidFrom] = useState<'account' | 'cash'>(editing?.paidFrom ?? 'account')
   const [allocations, setAllocations] = useState<Allocation[]>(editing?.allocations ?? [])
   const [purposeId, setPurposeId] = useState('')
   const [amount, setAmount] = useState('')
@@ -73,15 +74,20 @@ export default function AddExpense(props: {
       setSaveError(problem)
       return
     }
-    const payload = { date, ...(time ? { time } : {}), total: value, note, allocations }
+    const payload = { date, ...(time ? { time } : {}), total: value, note, allocations, paidFrom }
     if (editing) {
       const failure = await updateExpense({ ...payload, id: editing.id })
       if (failure) {
-        setSaveError(failure)
+        setTotalError(failure)
         return
       }
     } else {
-      await addExpense({ ...payload, locked: lockNow })
+      try {
+        await addExpense({ ...payload, locked: lockNow })
+      } catch (error) {
+        setTotalError(error instanceof Error ? error.message : 'Không lưu được khoản chi.')
+        return
+      }
     }
     await props.onDone()
   }
@@ -90,6 +96,13 @@ export default function AddExpense(props: {
     <div className="sheet-form">
       <h2>{editing ? 'Sửa khoản chi' : 'Thêm khoản chi'}</h2>
       <MoneyInput label="Tổng số tiền" value={total} onChange={setTotal} error={totalError} />
+      <div className="field">
+        <label htmlFor="expense-paid-from">Trừ từ</label>
+        <select id="expense-paid-from" value={paidFrom} onChange={(e) => setPaidFrom(e.target.value === 'cash' ? 'cash' : 'account')}>
+          <option value="account">Tiền đang có</option>
+          <option value="cash">Tiền mặt</option>
+        </select>
+      </div>
       <div className="field">
         <label htmlFor="expense-date">Ngày</label>
         <input id="expense-date" type="date" value={date} onChange={(e) => setDate(e.target.value)} />

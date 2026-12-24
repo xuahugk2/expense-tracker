@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { toIsoDate } from '../../domain/dates'
 import { formatVnd } from '../../domain/money'
 import { riseClass } from '../motion'
-import { borrowCostInRange, periodRange, purposeHistory, shiftPeriod, spendByPurpose, type PeriodKind } from '../../domain/stats'
+import { borrowCostInRange, periodRange, purposeHistory, shiftPeriod, spendByPurpose, transferFeesInRange, type PeriodKind } from '../../domain/stats'
 import type { AppState, IsoDate } from '../../domain/types'
 
 const KINDS: { kind: PeriodKind; label: string }[] = [
@@ -36,6 +36,7 @@ export default function Stats({ state, today }: { state: AppState; today?: IsoDa
   const rows = spendByPurpose(state.expenses, range)
   const total = rows.reduce((s, r) => s + r.amount, 0)
   const cost = borrowCostInRange(state.loans, range)
+  const transferFees = transferFeesInRange(state.transfers ?? [], range)
   const nameOf = (id: string) => state.purposes.find((p) => p.id === id)?.name ?? 'Không rõ'
 
   return (
@@ -94,6 +95,9 @@ export default function Stats({ state, today }: { state: AppState; today?: IsoDa
 
       <p {...riseClass('total-line card', 3)}>
         <span>Chi phí vay</span> <strong>{formatVnd(cost)}</strong>
+      </p>
+      <p {...riseClass('total-line card', 4)}>
+        <span>Phí rút tiền</span> <strong>{formatVnd(transferFees)}</strong>
       </p>
     </div>
   )

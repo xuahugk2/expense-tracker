@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { BackupError, exportBackup, getLastBackupAt, parseBackup, restoreBackup } from '../../data/backup'
 import {
-  addPurpose, addSource, hidePurpose, hideSource, renamePurpose, renameSource, setInitialBalance,
+  addPurpose, addSource, hidePurpose, hideSource, renamePurpose, renameSource, setInitialBalance, setInitialCashBalance,
 } from '../../data/repo'
 import { formatVnd, parseVnd } from '../../domain/money'
 import { toIsoDate } from '../../domain/dates'
@@ -13,6 +13,8 @@ import MoneyInput from '../components/MoneyInput'
 export default function Settings({ state, reload }: { state: AppState; reload: () => void | Promise<void> }) {
   const [balance, setBalance] = useState(state.initialBalance ? formatVnd(state.initialBalance).replace('₫', '') : '')
   const [balanceError, setBalanceError] = useState('')
+  const [cashBalance, setCashBalance] = useState(state.initialCashBalance ? formatVnd(state.initialCashBalance).replace('₫', '') : '')
+  const [cashBalanceError, setCashBalanceError] = useState('')
   const [lastBackup, setLastBackup] = useState<string | null>(null)
   const [importError, setImportError] = useState('')
   const [pending, setPending] = useState<AppState | null>(null)
@@ -33,6 +35,18 @@ export default function Settings({ state, reload }: { state: AppState; reload: (
     await reload()
   }
 
+  const saveCashBalance = async () => {
+    const trimmed = cashBalance.trim()
+    const value = trimmed === '0' ? 0 : parseVnd(trimmed)
+    if (value === null) {
+      setCashBalanceError('Nhập một số tiền hợp lệ, ví dụ 500.000.')
+      return
+    }
+    setCashBalanceError('')
+    await setInitialCashBalance(value)
+    await reload()
+  }
+
   const doExport = async () => {
     const json = await exportBackup()
     const file = new File([json], `chi-tieu-${toIsoDate(new Date())}.json`, { type: 'application/json' })
@@ -48,7 +62,7 @@ export default function Settings({ state, reload }: { state: AppState; reload: (
         URL.revokeObjectURL(url)
       }
     } catch {
-      // Người dùng đóng bảng chia sẻ: không phải lỗi.
+      // Dismissing the share sheet is not an error.
     }
     setLastBackup(await getLastBackupAt())
   }
@@ -88,8 +102,14 @@ export default function Settings({ state, reload }: { state: AppState; reload: (
         <button onClick={saveBalance}>Lưu số dư ban đầu</button>
       </section>
 
+      <section {...riseClass('card', 1)}>
+        <h2>Tiền mặt ban đầu</h2>
+        <MoneyInput label="Tiền mặt ban đầu" value={cashBalance} onChange={setCashBalance} error={cashBalanceError} />
+        <button onClick={saveCashBalance}>Lưu tiền mặt ban đầu</button>
+      </section>
+
       <ListManager
-        riseIndex={1}
+        riseIndex={2}
         title="Mục đích chi"
         newLabel="Tên mục đích mới"
         addLabel="Thêm mục đích"
@@ -99,7 +119,7 @@ export default function Settings({ state, reload }: { state: AppState; reload: (
         onHide={async (id) => { await hidePurpose(id); await reload() }}
       />
       <ListManager
-        riseIndex={2}
+        riseIndex={3}
         title="Nguồn thu"
         newLabel="Tên nguồn thu mới"
         addLabel="Thêm nguồn thu"
@@ -109,7 +129,7 @@ export default function Settings({ state, reload }: { state: AppState; reload: (
         onHide={async (id) => { await hideSource(id); await reload() }}
       />
 
-      <section {...riseClass('card', 3)}>
+      <section {...riseClass('card', 4)}>
         <h2>Sao lưu</h2>
         <p>Lần sao lưu gần nhất: {lastBackup ? new Date(lastBackup).toLocaleString('vi-VN') : 'Chưa sao lưu'}</p>
         <button onClick={doExport}>Xuất sao lưu</button>

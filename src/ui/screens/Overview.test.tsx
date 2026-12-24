@@ -21,6 +21,8 @@ describe('Overview', () => {
   it('shows money on hand, totals and income by source', () => {
     render(<Overview state={state} reload={() => {}} onOpenLoans={() => {}} />)
     expect(screen.getByText('Tiền đang có').nextElementSibling).toHaveTextContent('15.000.000₫')
+    expect(screen.getByText('Tiền mặt').nextElementSibling).toHaveTextContent('0₫')
+    expect(screen.getByText('Tổng cộng').nextElementSibling).toHaveTextContent('15.000.000₫')
     expect(screen.getByText('Tổng thu').nextElementSibling).toHaveTextContent('8.000.000₫')
     expect(screen.getByText('Tổng chi').nextElementSibling).toHaveTextContent('1.000.000₫')
     const salary = screen.getByText('Lương').closest('li')!
@@ -50,6 +52,13 @@ describe('Overview', () => {
     expect(screen.getByText('Đang nợ').nextElementSibling).toHaveTextContent('0₫')
     await userEvent.click(screen.getByRole('button', { name: /^Vay nợ/ }))
     expect(onOpenLoans).toHaveBeenCalledTimes(1)
+  })
+
+  it('offers the transfer action from the overview', async () => {
+    const onOpenTransfer = vi.fn()
+    render(<Overview state={state} reload={() => {}} onOpenLoans={() => {}} onOpenTransfer={onOpenTransfer} />)
+    await userEvent.click(screen.getByRole('button', { name: 'Chuyển tiền' }))
+    expect(onOpenTransfer).toHaveBeenCalledOnce()
   })
 
   it('lets the balance rise first, with no delay', () => {

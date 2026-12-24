@@ -1,5 +1,5 @@
 import Dexie, { type Table } from 'dexie'
-import type { Expense, Income, IncomeSource, Loan, Payment, Purpose } from '../domain/types'
+import type { Expense, Income, IncomeSource, Loan, Payment, Purpose, Transfer } from '../domain/types'
 
 export interface MetaRow { key: string; value: unknown }
 
@@ -10,6 +10,7 @@ export class AppDb extends Dexie {
   expenses!: Table<Expense, string>
   loans!: Table<Loan, string>
   payments!: Table<Payment, string>
+  transfers!: Table<Transfer, string>
   meta!: Table<MetaRow, string>
 
   constructor() {
@@ -21,6 +22,16 @@ export class AppDb extends Dexie {
       expenses: 'id',
       loans: 'id',
       payments: 'id, loanId',
+      meta: 'key',
+    })
+    this.version(2).stores({
+      purposes: 'id',
+      sources: 'id',
+      incomes: 'id',
+      expenses: 'id',
+      loans: 'id',
+      payments: 'id, loanId',
+      transfers: 'id, direction, date',
       meta: 'key',
     })
   }

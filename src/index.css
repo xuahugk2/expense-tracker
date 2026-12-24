@@ -52,6 +52,7 @@ h3 { font-size: 13px; font-weight: 600; margin: 14px 0 6px; }
 .mini.success { background: color-mix(in srgb, var(--income) 16%, transparent); }
 .mini.warning { background: color-mix(in srgb, var(--loan) 16%, transparent); }
 .mini-row { display: flex; gap: 8px; }
+.balance-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .totals { margin-bottom: 12px; }
 .muted { color: var(--muted); font-size: 13px; margin: 0; }
 .big { font-size: clamp(26px, 9vw, 36px); font-weight: 700; letter-spacing: -.5px; margin: 2px 0 10px; overflow-wrap: anywhere; }

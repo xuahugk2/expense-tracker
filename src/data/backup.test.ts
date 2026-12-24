@@ -88,6 +88,16 @@ describe('parseBackup', () => {
     good.data.initialBalance = 1.5
     expect(() => parseBackup(JSON.stringify(good))).toThrow(BackupError)
   })
+  it('imports pre-cash backups with account-funded expenses and an empty transfer list', async () => {
+    const old = await valid()
+    delete old.data.initialCashBalance
+    delete old.data.transfers
+    for (const expense of old.data.expenses) delete expense.paidFrom
+    const parsed = parseBackup(JSON.stringify(old))
+    expect(parsed.initialCashBalance).toBe(0)
+    expect(parsed.transfers).toEqual([])
+    expect(parsed.expenses[0].paidFrom).toBeUndefined()
+  })
 })
 
 describe('requestPersistence', () => {

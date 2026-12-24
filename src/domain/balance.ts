@@ -1,4 +1,4 @@
-import type { AppState, Expense, Income, Vnd } from './types'
+import type { AppState, Expense, Income, Transfer, Vnd } from './types'
 
 export function totalIncome(incomes: Income[]): Vnd {
   return incomes.reduce((sum, i) => sum + i.amount, 0)
@@ -9,7 +9,11 @@ export function totalExpense(expenses: Expense[]): Vnd {
 }
 
 export function computeBalance(s: AppState): Vnd {
-  let balance = s.initialBalance + totalIncome(s.incomes) - totalExpense(s.expenses)
+  let balance = s.initialBalance + totalIncome(s.incomes)
+    - s.expenses.filter((e) => (e.paidFrom ?? 'account') === 'account').reduce((sum, e) => sum + e.total, 0)
+  for (const t of s.transfers ?? []) {
+    balance += t.direction === 'deposit' ? t.amount : -(t.amount + t.fee)
+  }
   const direction = new Map(s.loans.map((l) => [l.id, l.direction]))
   for (const loan of s.loans) {
     balance += loan.direction === 'borrow' ? loan.principal : -loan.principal
@@ -20,4 +24,15 @@ export function computeBalance(s: AppState): Vnd {
     else if (d === 'borrow') balance -= p.amount
   }
   return balance
+}
+
+export function computeCashBalance(s: AppState): Vnd {
+  let balance = (s.initialCashBalance ?? 0)
+    - s.expenses.filter((e) => e.paidFrom === 'cash').reduce((sum, e) => sum + e.total, 0)
+  for (const t of s.transfers ?? []) balance += t.direction === 'withdraw' ? t.amount : -t.amount
+  return balance
+}
+
+export function totalTransferFees(transfers: Transfer[]): Vnd {
+  return transfers.filter((t) => t.direction === 'withdraw').reduce((sum, t) => sum + t.fee, 0)
 }

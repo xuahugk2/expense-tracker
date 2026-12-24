@@ -50,7 +50,8 @@ export function parseBackup(json: string): AppState {
   if (!isObj(raw) || raw.app !== APP_ID) throw new BackupError('File này không phải bản sao lưu của app.')
   if (raw.version !== VERSION) throw new BackupError('Phiên bản sao lưu không được hỗ trợ.')
   const d = raw.data
-  if (!isObj(d) || !Number.isSafeInteger(d.initialBalance)) throw bad()
+  if (!isObj(d) || !Number.isSafeInteger(d.initialBalance) ||
+      (d.initialCashBalance !== undefined && !isMoney(d.initialCashBalance))) throw bad()
 
   const named = (o: Obj) => isStr(o.id) && isStr(o.name) && typeof o.hidden === 'boolean'
   const purposes = list<AppState['purposes'][number]>(d.purposes, named)
@@ -59,12 +60,16 @@ export function parseBackup(json: string): AppState {
     isStr(o.id) && isDate(o.date) && isMoney(o.amount) && isStr(o.sourceId) && isStr(o.note) && isFlag(o.locked))
   const expenses = list<AppState['expenses'][number]>(d.expenses, (o) =>
     isStr(o.id) && isDate(o.date) && (o.time === undefined || isTime(o.time)) && isMoney(o.total) && isStr(o.note) && isFlag(o.locked) && Array.isArray(o.allocations) &&
+    (o.paidFrom === undefined || o.paidFrom === 'account' || o.paidFrom === 'cash') &&
     o.allocations.every((a) => isObj(a) && isStr(a.purposeId) && isMoney(a.amount)))
   const loans = list<AppState['loans'][number]>(d.loans, (o) =>
     isStr(o.id) && (o.direction === 'borrow' || o.direction === 'lend') && isStr(o.person) &&
     isMoney(o.principal) && isMoney(o.repayable) && isDate(o.date))
   const payments = list<AppState['payments'][number]>(d.payments, (o) =>
     isStr(o.id) && isStr(o.loanId) && isDate(o.date) && isMoney(o.amount))
+  const transfers = d.transfers === undefined ? [] : list<NonNullable<AppState['transfers']>[number]>(d.transfers, (o) =>
+    isStr(o.id) && (o.direction === 'withdraw' || o.direction === 'deposit') && isDate(o.date) &&
+    isMoney(o.amount) && isMoney(o.fee) && isStr(o.note) && isFlag(o.locked))
 
   const loanIds = new Set(loans.map((l) => l.id))
   const purposeIds = new Set(purposes.map((p) => p.id))
@@ -73,12 +78,16 @@ export function parseBackup(json: string): AppState {
   if (incomes.some((i) => !sourceIds.has(i.sourceId))) throw bad()
   if (expenses.some((e) => e.allocations.some((a) => !purposeIds.has(a.purposeId)))) throw bad()
 
-  return { initialBalance: d.initialBalance as number, purposes, sources, incomes, expenses, loans, payments }
+  return {
+    initialBalance: d.initialBalance as number,
+    initialCashBalance: typeof d.initialCashBalance === 'number' ? d.initialCashBalance : 0,
+    purposes, sources, incomes, expenses, loans, payments, transfers,
+  }
 }
 
 /** Replaces everything in one transaction: if any write fails, nothing changes. */
 export async function restoreBackup(s: AppState): Promise<void> {
-  const lists = [db.purposes, db.sources, db.incomes, db.expenses, db.loans, db.payments]
+  const lists = [db.purposes, db.sources, db.incomes, db.expenses, db.loans, db.payments, db.transfers]
   await db.transaction('rw', [...lists, db.meta], async () => {
     await Promise.all(lists.map((t) => t.clear()))
     await db.purposes.bulkAdd(s.purposes)
@@ -87,7 +96,9 @@ export async function restoreBackup(s: AppState): Promise<void> {
     await db.expenses.bulkAdd(s.expenses)
     await db.loans.bulkAdd(s.loans)
     await db.payments.bulkAdd(s.payments)
+    await db.transfers.bulkAdd(s.transfers ?? [])
     await db.meta.put({ key: 'initialBalance', value: s.initialBalance })
+    await db.meta.put({ key: 'initialCashBalance', value: s.initialCashBalance ?? 0 })
   })
 }
 

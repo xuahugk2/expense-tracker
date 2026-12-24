@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { computeBalance, totalExpense, totalIncome } from './balance'
+import { computeBalance, computeCashBalance, totalExpense, totalIncome } from './balance'
 import type { AppState } from './types'
 
 const empty = (over: Partial<AppState> = {}): AppState => ({
@@ -38,6 +38,24 @@ describe('computeBalance', () => {
   it('income adds exactly its amount', () => {
     const s = empty({ incomes: [{ id: 'I1', date: '2026-12-01', amount: 500_000, sourceId: 's', note: '' }] })
     expect(computeBalance(s)).toBe(500_000)
+  })
+
+  it('keeps cash expenses separate and accounts for both transfer directions and withdrawal fees', () => {
+    const state = empty({
+      initialBalance: 1_000,
+      initialCashBalance: 500,
+      expenses: [
+        { id: 'cash', date: '2026-12-01', total: 100, note: '', allocations: [], paidFrom: 'cash' },
+        { id: 'account', date: '2026-12-01', total: 50, note: '', allocations: [] },
+      ],
+      transfers: [
+        { id: 'out', direction: 'withdraw', date: '2026-12-02', amount: 200, fee: 10, note: '' },
+        { id: 'in', direction: 'deposit', date: '2026-12-03', amount: 50, fee: 0, note: '' },
+      ],
+    })
+    expect(computeCashBalance(state)).toBe(550)
+    expect(computeBalance(state)).toBe(790)
+    expect(computeBalance(state) + computeCashBalance(state)).toBe(1_340)
   })
 })
 

@@ -1,6 +1,6 @@
 import { addDays, isoWeekday } from './dates'
 import { borrowCost } from './loans'
-import type { Expense, IsoDate, Loan, Vnd } from './types'
+import type { Expense, IsoDate, Loan, Transfer, Vnd } from './types'
 
 export type PeriodKind = 'day' | 'week' | 'month' | 'quarter' | 'year'
 export type Range = { start: IsoDate; end: IsoDate }
@@ -78,6 +78,10 @@ export function spendByPurpose(expenses: Expense[], r: Range): { purposeId: stri
 
 export function borrowCostInRange(loans: Loan[], r: Range): Vnd {
   return loans.filter((l) => inRange(l.date, r)).reduce((sum, l) => sum + borrowCost(l), 0)
+}
+
+export function transferFeesInRange(transfers: Transfer[], r: Range): Vnd {
+  return transfers.filter((t) => t.direction === 'withdraw' && inRange(t.date, r)).reduce((sum, t) => sum + t.fee, 0)
 }
 
 export interface HistoryEntry {
