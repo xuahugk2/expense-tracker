@@ -3,7 +3,7 @@ import { BackupError, exportBackup, getLastBackupAt, parseBackup, restoreBackup 
 import {
   addPurpose, addSource, hidePurpose, hideSource, renamePurpose, renameSource, setInitialBalance, setInitialCashBalance,
 } from '../../data/repo'
-import { formatVnd, parseVnd } from '../../domain/money'
+import { parseVnd } from '../../domain/money'
 import { toIsoDate } from '../../domain/dates'
 import type { AppState } from '../../domain/types'
 import ListManager from '../components/ListManager'
@@ -11,9 +11,9 @@ import { riseClass } from '../motion'
 import MoneyInput from '../components/MoneyInput'
 
 export default function Settings({ state, reload }: { state: AppState; reload: () => void | Promise<void> }) {
-  const [balance, setBalance] = useState(state.initialBalance ? formatVnd(state.initialBalance).replace('₫', '') : '')
+  const [balance, setBalance] = useState(state.initialBalance ? String(state.initialBalance) : '')
   const [balanceError, setBalanceError] = useState('')
-  const [cashBalance, setCashBalance] = useState(state.initialCashBalance ? formatVnd(state.initialCashBalance).replace('₫', '') : '')
+  const [cashBalance, setCashBalance] = useState(state.initialCashBalance ? String(state.initialCashBalance) : '')
   const [cashBalanceError, setCashBalanceError] = useState('')
   const [lastBackup, setLastBackup] = useState<string | null>(null)
   const [importError, setImportError] = useState('')

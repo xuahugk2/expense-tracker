@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { addPayment, updatePayment } from '../../data/repo'
 import { toIsoDate } from '../../domain/dates'
 import { validatePayment } from '../../domain/loans'
-import { formatVnd, parseVnd } from '../../domain/money'
+import { parseVnd } from '../../domain/money'
 import type { Loan, Payment } from '../../domain/types'
 import MoneyInput from '../components/MoneyInput'
 
@@ -14,7 +14,7 @@ export default function AddPayment(props: {
   onCancel: () => void
 }) {
   const { editing } = props
-  const [amount, setAmount] = useState(editing ? formatVnd(editing.amount).replace('₫', '') : '')
+  const [amount, setAmount] = useState(editing ? String(editing.amount) : '')
   const [date, setDate] = useState(editing?.date ?? toIsoDate(new Date()))
   const [error, setError] = useState('')
 

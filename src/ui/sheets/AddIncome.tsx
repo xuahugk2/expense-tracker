@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { addIncome, updateIncome } from '../../data/repo'
 import { toIsoDate } from '../../domain/dates'
-import { formatVnd, parseVnd } from '../../domain/money'
+import { parseVnd } from '../../domain/money'
 import type { AppState, Income } from '../../domain/types'
 import MoneyInput from '../components/MoneyInput'
 
@@ -11,7 +11,7 @@ export default function AddIncome(props: {
   editing?: Income
 }) {
   const { editing } = props
-  const [amount, setAmount] = useState(editing ? formatVnd(editing.amount).replace('₫', '') : '')
+  const [amount, setAmount] = useState(editing ? String(editing.amount) : '')
   const [date, setDate] = useState(editing?.date ?? toIsoDate(new Date()))
   const [sourceId, setSourceId] = useState(editing?.sourceId ?? '')
   const [note, setNote] = useState(editing?.note ?? '')

@@ -6,8 +6,6 @@ import { formatVnd, parseVnd } from '../../domain/money'
 import type { Allocation, AppState, Expense } from '../../domain/types'
 import MoneyInput from '../components/MoneyInput'
 
-const plain = (n: number) => formatVnd(n).replace('₫', '')
-
 function nowTime(): string {
   const d = new Date()
   return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
@@ -19,7 +17,7 @@ export default function AddExpense(props: {
   editing?: Expense
 }) {
   const { editing } = props
-  const [total, setTotal] = useState(editing ? plain(editing.total) : '')
+  const [total, setTotal] = useState(editing ? String(editing.total) : '')
   const [date, setDate] = useState(editing?.date ?? toIsoDate(new Date()))
   const [time, setTime] = useState(editing ? (editing.time ?? '') : nowTime())
   const [note, setNote] = useState(editing?.note ?? '')
@@ -42,7 +40,7 @@ export default function AddExpense(props: {
     setPurposeId(id)
     setPurposeError('')
     setRowError('')
-    setAmount(id && left > 0 ? plain(left) : '')
+    setAmount(id && left > 0 ? String(left) : '')
   }
 
   const addRow = () => {

@@ -71,7 +71,7 @@ describe('AddExpense', () => {
     render(<AddExpense state={await setup()} onDone={onDone} />)
     await userEvent.type(screen.getByLabelText('Tổng số tiền'), '1.000.000')
     await userEvent.selectOptions(screen.getByLabelText('Mục đích'), 'Ăn uống')
-    expect(screen.getByLabelText('Số tiền mục đích')).toHaveValue('1.000.000')
+    expect(screen.getByLabelText('Số tiền mục đích')).toHaveValue('1,000,000')
     await userEvent.click(screen.getByRole('button', { name: 'Thêm mục đích' }))
     expect(amountOf('Chưa phân loại')).toHaveTextContent('0₫')
     await userEvent.click(screen.getByRole('button', { name: 'Lưu khoản chi' }))
@@ -94,7 +94,7 @@ describe('AddExpense', () => {
   it('does not offer hidden purposes and rejects an invalid total', async () => {
     render(<AddExpense state={await setup()} onDone={vi.fn()} />)
     expect(screen.queryByRole('option', { name: 'Cũ' })).not.toBeInTheDocument()
-    await userEvent.type(screen.getByLabelText('Tổng số tiền'), '1.5')
+    await userEvent.type(screen.getByLabelText('Tổng số tiền'), 'abc')
     await userEvent.click(screen.getByRole('button', { name: 'Lưu khoản chi' }))
     expect(screen.getByText('Nhập một số tiền hợp lệ, ví dụ 1.000.000.')).toBeInTheDocument()
   })
