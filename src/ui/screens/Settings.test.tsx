@@ -112,6 +112,6 @@ describe('motion', () => {
   it('rises its four blocks in order', () => {
     const { container } = render(<Harness initial={blank} />)
     const order = Array.from(container.querySelectorAll<HTMLElement>('.rise')).map((e) => e.style.getPropertyValue('--i'))
-    expect(order).toEqual(['0', '1', '2', '3'])
+    expect(order).toEqual(['0', '1', '2', '3', '4'])
   })
 })

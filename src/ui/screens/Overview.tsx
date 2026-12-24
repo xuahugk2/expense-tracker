@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { computeBalance, totalExpense, totalIncome } from '../../domain/balance'
+import { computeBalance, computeCashBalance, totalExpense, totalIncome } from '../../domain/balance'
 import { formatVnd } from '../../domain/money'
 import { iOwe, owedToMe } from '../../domain/loans'
 import { incomeBySource } from '../../domain/overview'
@@ -12,6 +12,7 @@ export default function Overview(props: {
   state: AppState
   reload: () => void | Promise<void>
   onOpenLoans: () => void
+  onOpenTransfer?: () => void
 }) {
   const { state, reload } = props
   const [showHistory, setShowHistory] = useState(false)
@@ -24,7 +25,15 @@ export default function Overview(props: {
       <section {...riseClass('card', 0)}>
         <p className="muted">Tiền đang có</p>
         <p className="big">{formatVnd(computeBalance(state))}</p>
-        <div className="mini-row">
+        <div className="balance-grid">
+          <div className="mini">
+            <p className="muted">Tiền mặt</p>
+            <p>{formatVnd(computeCashBalance(state))}</p>
+          </div>
+          <div className="mini">
+            <p className="muted">Tổng cộng</p>
+            <p>{formatVnd(computeBalance(state) + computeCashBalance(state))}</p>
+          </div>
           <div className="mini">
             <p className="muted">Tổng thu</p>
             <p>{formatVnd(totalIncome(state.incomes))}</p>
@@ -35,6 +44,7 @@ export default function Overview(props: {
           </div>
         </div>
       </section>
+      <button className="link-card" onClick={props.onOpenTransfer}>Chuyển tiền</button>
 
       <button {...riseClass('card loan-summary', 1)} onClick={props.onOpenLoans}>
         <span className="loan-title">Vay nợ</span>{' '}

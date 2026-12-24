@@ -1,13 +1,16 @@
 import { useState } from 'react'
-import { deleteExpense, deleteIncome, lockExpense, lockIncome } from '../../data/repo'
+import {
+  deleteExpense, deleteIncome, deleteTransfer, lockExpense, lockIncome, lockTransfer,
+} from '../../data/repo'
 import { formatVnd } from '../../domain/money'
-import type { AppState, Expense, Income } from '../../domain/types'
+import type { AppState, Expense, Income, Transfer } from '../../domain/types'
 import AddExpense from '../sheets/AddExpense'
 import AddIncome from '../sheets/AddIncome'
+import AddTransfer from '../sheets/AddTransfer'
 import { riseClass } from '../motion'
 
-type Item = { kind: 'income'; row: Income } | { kind: 'expense'; row: Expense }
-type Filter = 'all' | 'income' | 'expense'
+type Item = { kind: 'income'; row: Income } | { kind: 'expense'; row: Expense } | { kind: 'transfer'; row: Transfer }
+type Filter = 'all' | 'income' | 'expense' | 'transfer'
 type Confirm = { id: string; action: 'delete' | 'lock' }
 
 const dmy = (d: string) => `${d.slice(8, 10)}/${d.slice(5, 7)}/${d.slice(0, 4)}`
@@ -26,6 +29,7 @@ export default function History(props: {
   const items: Item[] = [
     ...state.incomes.map((row): Item => ({ kind: 'income', row })),
     ...state.expenses.map((row): Item => ({ kind: 'expense', row })),
+    ...(state.transfers ?? []).map((row): Item => ({ kind: 'transfer', row })),
   ]
     .filter((i) => filter === 'all' || i.kind === filter)
     .sort((a, b) => {
@@ -41,8 +45,8 @@ export default function History(props: {
     const id = item.row.id
     const failure =
       action === 'delete'
-        ? await (item.kind === 'income' ? deleteIncome(id) : deleteExpense(id))
-        : await (item.kind === 'income' ? lockIncome(id) : lockExpense(id))
+      ? await (item.kind === 'income' ? deleteIncome(id) : item.kind === 'expense' ? deleteExpense(id) : deleteTransfer(id))
+      : await (item.kind === 'income' ? lockIncome(id) : item.kind === 'expense' ? lockExpense(id) : lockTransfer(id))
     setErrors((e) => ({ ...e, [id]: failure ?? '' }))
     setConfirm(null)
     await props.reload()
@@ -58,7 +62,7 @@ export default function History(props: {
       <button className="link" onClick={props.onBack}>Quay lại</button>
       <h1>Lịch sử thu chi</h1>
       <div className="segmented" role="group" aria-label="Loại khoản">
-        {([['all', 'Tất cả'], ['income', 'Thu'], ['expense', 'Chi']] as const).map(([value, label]) => (
+        {([['all', 'Tất cả'], ['income', 'Thu'], ['expense', 'Chi'], ['transfer', 'Rút/Gửi']] as const).map(([value, label]) => (
           <button key={value} aria-pressed={filter === value} onClick={() => setFilter(value)}>{label}</button>
         ))}
       </div>
@@ -76,7 +80,9 @@ export default function History(props: {
                   {item.kind === 'expense' ? (
                     <AddExpense state={state} editing={item.row} onDone={finishEdit} />
                   ) : (
-                    <AddIncome state={state} editing={item.row} onDone={finishEdit} />
+                    item.kind === 'income'
+                      ? <AddIncome state={state} editing={item.row} onDone={finishEdit} />
+                      : <AddTransfer editing={item.row} onDone={finishEdit} />
                   )}
                   <button onClick={() => setEditing(null)}>Hủy</button>
                 </li>
@@ -84,18 +90,22 @@ export default function History(props: {
             }
             const when =
               item.kind === 'expense' && item.row.time ? `${dmy(row.date)} ${item.row.time}` : dmy(row.date)
+            const label = item.kind === 'income' ? 'Thu' : item.kind === 'expense' ? 'Chi' : item.row.direction === 'withdraw' ? 'Rút' : 'Gửi'
+            const amount = item.kind === 'income' ? item.row.amount : item.kind === 'expense' ? item.row.total : item.row.amount
             return (
               <li key={row.id} {...riseClass('', index)}>
                 <div className="source-head">
-                  <span className="tag">{item.kind === 'income' ? 'Thu' : 'Chi'}</span>
-                  <strong className="grow">{formatVnd(item.kind === 'income' ? item.row.amount : item.row.total)}</strong>
+                  <span className="tag">{label}</span>
+                  <strong className="grow">{formatVnd(amount)}</strong>
                   {locked && <span className="lock">Đã chốt</span>}
                 </div>
                 <p className="muted">{when}</p>
                 <p>
                   {item.kind === 'income'
                     ? sourceName(item.row.sourceId)
-                    : item.row.allocations.map((a) => `${purposeName(a.purposeId)} ${formatVnd(a.amount)}`).join(' · ')}
+                    : item.kind === 'expense'
+                      ? <>{item.row.paidFrom === 'cash' && <span className="tag">Tiền mặt</span>} {item.row.allocations.map((a) => `${purposeName(a.purposeId)} ${formatVnd(a.amount)}`).join(' · ')}</>
+                      : <>{item.row.direction === 'withdraw' ? 'Tài khoản → Tiền mặt' : 'Tiền mặt → Tài khoản'}{item.row.direction === 'withdraw' && item.row.fee > 0 ? ` · Phí ${formatVnd(item.row.fee)}` : ''}</>}
                 </p>
                 {row.note && <p className="note">{row.note}</p>}
                 {errors[row.id] && <p className="error">{errors[row.id]}</p>}

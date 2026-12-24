@@ -18,11 +18,9 @@ export default function AddIncome(props: {
   const [lockNow, setLockNow] = useState(false)
   const [amountError, setAmountError] = useState('')
   const [sourceError, setSourceError] = useState('')
-  const [saveError, setSaveError] = useState('')
   const choices = props.state.sources.filter((s) => !s.hidden || s.id === editing?.sourceId)
 
   const save = async () => {
-    setSaveError('')
     const value = parseVnd(amount)
     setAmountError(value === null ? 'Nhập một số tiền hợp lệ, ví dụ 5.000.000.' : '')
     setSourceError(sourceId ? '' : 'Chọn nguồn thu.')
@@ -30,7 +28,7 @@ export default function AddIncome(props: {
     if (editing) {
       const failure = await updateIncome({ ...editing, date, amount: value, sourceId, note })
       if (failure) {
-        setSaveError(failure)
+        setAmountError(failure)
         return
       }
     } else {
@@ -67,7 +65,6 @@ export default function AddIncome(props: {
           Chốt ngay (không sửa hoặc xóa được nữa)
         </label>
       )}
-      {saveError && <p className="error">{saveError}</p>}
       <button type="button" className="primary" onClick={save}>Lưu khoản thu</button>
     </div>
   )

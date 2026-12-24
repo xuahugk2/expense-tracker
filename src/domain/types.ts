@@ -5,7 +5,8 @@ export interface Purpose { id: string; name: string; hidden: boolean }
 export interface IncomeSource { id: string; name: string; hidden: boolean }
 export interface Income { id: string; date: IsoDate; amount: Vnd; sourceId: string; note: string; locked?: boolean }
 export interface Allocation { purposeId: string; amount: Vnd }
-export interface Expense { id: string; date: IsoDate; time?: string; total: Vnd; note: string; allocations: Allocation[]; locked?: boolean }
+export interface Expense { id: string; date: IsoDate; time?: string; total: Vnd; note: string; allocations: Allocation[]; paidFrom?: 'account' | 'cash'; locked?: boolean }
+export interface Transfer { id: string; direction: 'withdraw' | 'deposit'; date: IsoDate; amount: Vnd; fee: Vnd; note: string; locked?: boolean }
 export interface Loan {
   id: string
   direction: 'borrow' | 'lend'
@@ -17,10 +18,12 @@ export interface Loan {
 export interface Payment { id: string; loanId: string; date: IsoDate; amount: Vnd }
 export interface AppState {
   initialBalance: Vnd
+  initialCashBalance?: Vnd
   purposes: Purpose[]
   sources: IncomeSource[]
   incomes: Income[]
   expenses: Expense[]
   loans: Loan[]
   payments: Payment[]
+  transfers?: Transfer[]
 }
