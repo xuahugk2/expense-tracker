@@ -2,6 +2,13 @@
 
 Quy tắc đánh số: MAJOR.MINOR.PATCH, đang ở 0.x. `feat` tăng MINOR; `fix`, `hotfix`, `perf` tăng PATCH; mỗi pull request tương ứng một phiên bản.
 
+## [0.5.1] - 2026-12-24
+
+### Đổi
+- Các ô nhập tiền hiển thị dấu phẩy ngăn cách hàng nghìn khi gõ; giá trị lưu và gửi đi vẫn là số thuần.
+- Hỗ trợ dán số có dấu chấm hoặc dấu phẩy, giữ vị trí con trỏ khi sửa giữa số và xử lý Backspace/Delete cạnh dấu phân cách.
+- Tăng version ứng dụng lên 0.5.1.
+
 ## [0.5.0] - 2026-12-24
 
 ### Thêm

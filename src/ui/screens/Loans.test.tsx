@@ -104,7 +104,7 @@ describe('payments', () => {
     render(<Harness initial={await seed()} />)
     await userEvent.click(within(card('A')).getByRole('button', { name: 'Sửa lần trả' }))
     const field = screen.getByLabelText('Số tiền trả')
-    expect(field).toHaveValue('500.000')
+    expect(field).toHaveValue('500,000')
     await userEvent.clear(field)
     await userEvent.type(field, '2.500.000')
     await userEvent.click(screen.getByRole('button', { name: 'Lưu lần trả' }))

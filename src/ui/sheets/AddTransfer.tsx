@@ -1,17 +1,15 @@
 import { useState } from 'react'
 import { addTransfer, updateTransfer } from '../../data/repo'
 import { toIsoDate } from '../../domain/dates'
-import { formatVnd, parseVnd } from '../../domain/money'
+import { parseVnd } from '../../domain/money'
 import type { Transfer } from '../../domain/types'
 import MoneyInput from '../components/MoneyInput'
-
-const plain = (n: number) => formatVnd(n).replace('₫', '')
 
 export default function AddTransfer(props: { onDone: () => void | Promise<void>; editing?: Transfer }) {
   const { editing } = props
   const [direction, setDirection] = useState<'withdraw' | 'deposit'>(editing?.direction ?? 'withdraw')
-  const [amount, setAmount] = useState(editing ? plain(editing.amount) : '')
-  const [fee, setFee] = useState(editing ? plain(editing.fee) : '0')
+  const [amount, setAmount] = useState(editing ? String(editing.amount) : '')
+  const [fee, setFee] = useState(editing ? String(editing.fee) : '0')
   const [date, setDate] = useState(editing?.date ?? toIsoDate(new Date()))
   const [note, setNote] = useState(editing?.note ?? '')
   const [lockNow, setLockNow] = useState(false)
