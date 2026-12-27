@@ -20,11 +20,13 @@ const state: AppState = {
 describe('Overview', () => {
   it('shows money on hand, totals and income by source', () => {
     render(<Overview state={state} reload={() => {}} onOpenLoans={() => {}} />)
-    expect(screen.getByText('Tiền đang có').nextElementSibling).toHaveTextContent('15.000.000₫')
-    expect(screen.getByText('Tiền mặt').nextElementSibling).toHaveTextContent('0₫')
     expect(screen.getByText('Tổng cộng').nextElementSibling).toHaveTextContent('15.000.000₫')
+    expect(screen.getByText('Tiền mặt').nextElementSibling).toHaveTextContent('0₫')
+    expect(screen.getByText('Tiền đang có').nextElementSibling).toHaveTextContent('15.000.000₫')
     expect(screen.getByText('Tổng thu').nextElementSibling).toHaveTextContent('8.000.000₫')
     expect(screen.getByText('Tổng chi').nextElementSibling).toHaveTextContent('1.000.000₫')
+    expect(Array.from(document.querySelectorAll('.balance-grid .mini p:first-child')).map((label) => label.textContent))
+      .toEqual(['Tiền đang có', 'Tiền mặt', 'Tổng thu', 'Tổng chi'])
     const salary = screen.getByText('Lương').closest('li')!
     expect(salary).toHaveTextContent('5.000.000₫')
     expect(salary).toHaveTextContent('63%')
@@ -64,7 +66,7 @@ describe('Overview', () => {
   it('lets the balance rise first, with no delay', () => {
     const { container } = render(<Overview state={state} reload={() => {}} onOpenLoans={() => {}} />)
     const first = container.querySelector('.rise') as HTMLElement
-    expect(first).toHaveTextContent('Tiền đang có')
+    expect(first).toHaveTextContent('Tổng cộng')
     expect(first.style.getPropertyValue('--i')).toBe('0')
     expect(container.querySelectorAll('.rise').length).toBeLessThanOrEqual(8)
   })
