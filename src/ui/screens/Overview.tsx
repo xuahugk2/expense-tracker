@@ -23,16 +23,16 @@ export default function Overview(props: {
     <div>
       <h1>Tổng quan</h1>
       <section {...riseClass('card', 0)}>
-        <p className="muted">Tiền đang có</p>
-        <p className="big">{formatVnd(computeBalance(state))}</p>
+        <p className="muted">Tổng cộng</p>
+        <p className="big">{formatVnd(computeBalance(state) + computeCashBalance(state))}</p>
         <div className="balance-grid">
+          <div className="mini">
+            <p className="muted">Tiền đang có</p>
+            <p>{formatVnd(computeBalance(state))}</p>
+          </div>
           <div className="mini">
             <p className="muted">Tiền mặt</p>
             <p>{formatVnd(computeCashBalance(state))}</p>
-          </div>
-          <div className="mini">
-            <p className="muted">Tổng cộng</p>
-            <p>{formatVnd(computeBalance(state) + computeCashBalance(state))}</p>
           </div>
           <div className="mini">
             <p className="muted">Tổng thu</p>
