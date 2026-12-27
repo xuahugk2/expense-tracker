@@ -12,7 +12,7 @@ const state: AppState = {
     { id: 'i1', date: '2026-12-01', amount: 5_000_000, sourceId: 's1', note: '' },
     { id: 'i2', date: '2026-12-02', amount: 3_000_000, sourceId: 's2', note: '' },
   ],
-  expenses: [{ id: 'e1', date: '2026-12-03', total: 1_000_000, note: '', allocations: [{ purposeId: 'x', amount: 1_000_000 }] }],
+  expenses: [{ id: 'e1', date: '2026-12-03', total: 1_000_000, note: '', allocations: [{ purposeId: 'x', amount: 1_000_000 }], locked: true }],
   loans: [{ id: 'l1', direction: 'lend', person: 'A', principal: 2_000_000, repayable: 2_000_000, date: '2026-12-04' }],
   payments: [],
 }

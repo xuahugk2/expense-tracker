@@ -10,7 +10,7 @@ export function totalExpense(expenses: Expense[]): Vnd {
 
 export function computeBalance(s: AppState): Vnd {
   let balance = s.initialBalance + totalIncome(s.incomes)
-    - s.expenses.filter((e) => (e.paidFrom ?? 'account') === 'account').reduce((sum, e) => sum + e.total, 0)
+    - s.expenses.filter((e) => e.locked === true && (e.paidFrom ?? 'account') === 'account').reduce((sum, e) => sum + e.total, 0)
   for (const t of s.transfers ?? []) {
     balance += t.direction === 'deposit' ? t.amount : -(t.amount + t.fee)
   }
@@ -28,7 +28,7 @@ export function computeBalance(s: AppState): Vnd {
 
 export function computeCashBalance(s: AppState): Vnd {
   let balance = (s.initialCashBalance ?? 0)
-    - s.expenses.filter((e) => e.paidFrom === 'cash').reduce((sum, e) => sum + e.total, 0)
+    - s.expenses.filter((e) => e.locked === true && e.paidFrom === 'cash').reduce((sum, e) => sum + e.total, 0)
   for (const t of s.transfers ?? []) balance += t.direction === 'withdraw' ? t.amount : -t.amount
   return balance
 }

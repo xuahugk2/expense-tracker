@@ -107,7 +107,7 @@ export async function lockIncome(id: string): Promise<string | null> {
 export async function addExpense(e: Omit<Expense, 'id'>): Promise<Expense> {
   const row: Expense = { ...e, id: newId(), locked: e.locked ?? false }
   await db.transaction('rw', STATE_TABLES, async () => {
-    if (row.paidFrom === 'cash') {
+    if (row.locked && row.paidFrom === 'cash') {
       const state = await loadState()
       if (computeCashBalance({ ...state, expenses: [...state.expenses, row] }) < 0) throw new Error(CASH_INSUFFICIENT)
     }
@@ -146,8 +146,14 @@ export async function deleteExpense(id: string): Promise<string | null> {
   })
 }
 export async function lockExpense(id: string): Promise<string | null> {
-  return db.transaction('rw', db.expenses, async () => {
-    if (!(await db.expenses.get(id))) return MISSING
+  return db.transaction('rw', STATE_TABLES, async () => {
+    const current = await db.expenses.get(id)
+    if (!current) return MISSING
+    if (current.paidFrom === 'cash') {
+      const state = await loadState()
+      const expenses = state.expenses.map((row) => row.id === id ? { ...row, locked: true } : row)
+      if (computeCashBalance({ ...state, expenses }) < 0) return CASH_INSUFFICIENT
+    }
     await db.expenses.update(id, { locked: true })
     return null
   })

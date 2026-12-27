@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { db, resetDb } from './db'
+import { computeBalance, computeCashBalance } from '../domain/balance'
 import {
   addExpense, addIncome, addLoan, addPayment, addPurpose, addSource, deleteExpense, deleteIncome, deleteLoan,
   deletePayment, hidePurpose, loadState, lockExpense, lockIncome, renamePurpose, setInitialBalance,
@@ -38,18 +39,22 @@ describe('expenses', () => {
     expect((await loadState()).expenses).toEqual([])
   })
 
-  it('enforces the cash spending limit in the database and accepts an exact balance', async () => {
+  it('does not deduct pending cash expenses and enforces the limit when they are finalized', async () => {
     await setInitialCashBalance(100)
-    await expect(addExpense({ date: '2026-12-11', total: 101, note: '', allocations: [], paidFrom: 'cash' }))
-      .rejects.toThrow('Số tiền vượt quá Tiền mặt hiện có.')
-    await addExpense({ date: '2026-12-11', total: 100, note: '', allocations: [], paidFrom: 'cash' })
+    const pending = await addExpense({ date: '2026-12-11', total: 101, note: '', allocations: [], paidFrom: 'cash' })
     expect((await loadState()).expenses).toHaveLength(1)
+    expect(await lockExpense(pending.id)).toBe('Số tiền vượt quá Tiền mặt hiện có.')
+    expect((await loadState()).expenses[0].locked).toBe(false)
+
+    const exact = await addExpense({ date: '2026-12-11', total: 100, note: '', allocations: [], paidFrom: 'cash', locked: true })
+    expect(exact.locked).toBe(true)
+    expect((await loadState()).expenses).toHaveLength(2)
   })
 
   it('refuses an income edit or deletion that makes the account negative', async () => {
     const source = await addSource('Lương')
     const income = await addIncome({ date: '2026-12-01', amount: 100, sourceId: source.id, note: '' })
-    await addExpense({ date: '2026-12-02', total: 100, note: '', allocations: [] })
+    await addExpense({ date: '2026-12-02', total: 100, note: '', allocations: [], locked: true })
     expect(await updateIncome({ ...income, amount: 99 })).toContain('bị âm')
     expect(await deleteIncome(income.id)).toContain('bị âm')
     expect((await loadState()).incomes[0].amount).toBe(100)
@@ -59,7 +64,7 @@ describe('expenses', () => {
     await setInitialBalance(100)
     await setInitialCashBalance(0)
     const out = await addTransfer({ direction: 'withdraw', date: '2026-12-01', amount: 100, fee: 0, note: '' })
-    const cashExpense = await addExpense({ date: '2026-12-02', total: 100, note: '', allocations: [], paidFrom: 'cash' })
+    const cashExpense = await addExpense({ date: '2026-12-02', total: 100, note: '', allocations: [], paidFrom: 'cash', locked: true })
     expect(await updateTransfer({ ...out, amount: 101 })).toContain('số dư')
     expect(await deleteTransfer(out.id)).toContain('số dư')
     expect((await loadState()).transfers?.[0].amount).toBe(100)
@@ -115,6 +120,20 @@ describe('locking', () => {
     const [row] = (await loadState()).expenses
     expect(row.note).toBe('Cà phê')
     expect(row.locked).toBe(true)
+  })
+
+  it('deducts a pending expense from the selected balance only after locking it', async () => {
+    await setInitialBalance(500_000)
+    await setInitialCashBalance(300_000)
+    const accountExpense = await addExpense({ ...expense, total: 100_000 })
+    const cashExpense = await addExpense({ ...expense, total: 50_000, paidFrom: 'cash' })
+    expect(computeBalance(await loadState())).toBe(500_000)
+    expect(computeCashBalance(await loadState())).toBe(300_000)
+
+    expect(await lockExpense(accountExpense.id)).toBeNull()
+    expect(await lockExpense(cashExpense.id)).toBeNull()
+    expect(computeBalance(await loadState())).toBe(400_000)
+    expect(computeCashBalance(await loadState())).toBe(250_000)
   })
 
   it('refuses to edit or delete a locked income', async () => {

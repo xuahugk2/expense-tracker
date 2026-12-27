@@ -15,7 +15,7 @@ describe('computeBalance', () => {
     const base = empty({
       initialBalance: 10_000_000,
       loans: [{ id: 'L1', direction: 'lend', person: 'A', principal: 2_000_000, repayable: 2_000_000, date: '2026-12-01' }],
-      expenses: [{ id: 'E1', date: '2026-12-02', total: 1_000_000, note: '', allocations: [{ purposeId: 'p', amount: 1_000_000 }] }],
+      expenses: [{ id: 'E1', date: '2026-12-02', total: 1_000_000, note: '', allocations: [{ purposeId: 'p', amount: 1_000_000 }], locked: true }],
     })
     expect(computeBalance(base)).toBe(7_000_000)
     const repaid = { ...base, payments: [{ id: 'P1', loanId: 'L1', date: '2026-12-05', amount: 2_000_000 }] }
@@ -45,8 +45,8 @@ describe('computeBalance', () => {
       initialBalance: 1_000,
       initialCashBalance: 500,
       expenses: [
-        { id: 'cash', date: '2026-12-01', total: 100, note: '', allocations: [], paidFrom: 'cash' },
-        { id: 'account', date: '2026-12-01', total: 50, note: '', allocations: [] },
+        { id: 'cash', date: '2026-12-01', total: 100, note: '', allocations: [], paidFrom: 'cash', locked: true },
+        { id: 'account', date: '2026-12-01', total: 50, note: '', allocations: [], locked: true },
       ],
       transfers: [
         { id: 'out', direction: 'withdraw', date: '2026-12-02', amount: 200, fee: 10, note: '' },
@@ -56,6 +56,22 @@ describe('computeBalance', () => {
     expect(computeCashBalance(state)).toBe(550)
     expect(computeBalance(state)).toBe(790)
     expect(computeBalance(state) + computeCashBalance(state)).toBe(1_340)
+  })
+
+  it('deducts expenses from their source only after they are locked', () => {
+    const state = empty({
+      initialBalance: 1_000,
+      initialCashBalance: 500,
+      expenses: [
+        { id: 'cash', date: '2026-12-01', total: 100, note: '', allocations: [], paidFrom: 'cash' },
+        { id: 'account', date: '2026-12-01', total: 50, note: '', allocations: [] },
+      ],
+    })
+    expect(computeBalance(state)).toBe(1_000)
+    expect(computeCashBalance(state)).toBe(500)
+    const finalized = { ...state, expenses: state.expenses.map((expense) => ({ ...expense, locked: true })) }
+    expect(computeBalance(finalized)).toBe(950)
+    expect(computeCashBalance(finalized)).toBe(400)
   })
 })
 
