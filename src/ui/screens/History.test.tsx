@@ -77,6 +77,21 @@ describe('History list', () => {
     expect(screen.getAllByRole('listitem')).toHaveLength(4)
   })
 
+  it('filters unconfirmed expenses and shows their total independently of the active filter', async () => {
+    const { state } = await seed()
+    render(<Harness initial={state} />)
+
+    const summary = screen.getByRole('region', { name: 'Tổng chi chưa chốt' })
+    expect(within(summary).getByText('700.000₫')).toBeInTheDocument()
+    expect(within(summary).getByText('1 khoản chi chưa chốt')).toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Chi chưa chốt' }))
+    expect(screen.getAllByRole('listitem')).toHaveLength(1)
+    expect(screen.getByText('Siêu thị')).toBeInTheDocument()
+    expect(screen.queryByText('50.000₫')).not.toBeInTheDocument()
+    expect(within(summary).getByText('700.000₫')).toBeInTheDocument()
+  })
+
   it('says so when there is nothing yet, and goes back', async () => {
     const onBack = vi.fn()
     render(<Harness initial={await loadState()} onBack={onBack} />)
