@@ -10,7 +10,7 @@ import AddTransfer from '../sheets/AddTransfer'
 import { riseClass } from '../motion'
 
 type Item = { kind: 'income'; row: Income } | { kind: 'expense'; row: Expense } | { kind: 'transfer'; row: Transfer }
-type Filter = 'all' | 'income' | 'expense' | 'transfer'
+type Filter = 'all' | 'income' | 'expense' | 'transfer' | 'unconfirmed-expense'
 type Confirm = { id: string; action: 'delete' | 'lock' }
 
 const dmy = (d: string) => `${d.slice(8, 10)}/${d.slice(5, 7)}/${d.slice(0, 4)}`
@@ -26,12 +26,17 @@ export default function History(props: {
   const [confirm, setConfirm] = useState<Confirm | null>(null)
   const [errors, setErrors] = useState<Record<string, string>>({})
 
+  const unconfirmedExpenses = state.expenses.filter((expense) => expense.locked !== true)
+  const unconfirmedExpenseTotal = unconfirmedExpenses.reduce((sum, expense) => sum + expense.total, 0)
+
   const items: Item[] = [
     ...state.incomes.map((row): Item => ({ kind: 'income', row })),
     ...state.expenses.map((row): Item => ({ kind: 'expense', row })),
     ...(state.transfers ?? []).map((row): Item => ({ kind: 'transfer', row })),
   ]
-    .filter((i) => filter === 'all' || i.kind === filter)
+    .filter((i) => filter === 'unconfirmed-expense'
+      ? i.kind === 'expense' && i.row.locked !== true
+      : filter === 'all' || i.kind === filter)
     .sort((a, b) => {
       const ta = a.kind === 'expense' ? (a.row.time ?? '') : ''
       const tb = b.kind === 'expense' ? (b.row.time ?? '') : ''
@@ -61,14 +66,20 @@ export default function History(props: {
     <div>
       <button className="link" onClick={props.onBack}>Quay lại</button>
       <h1>Lịch sử thu chi</h1>
-      <div className="segmented" role="group" aria-label="Loại khoản">
-        {([['all', 'Tất cả'], ['income', 'Thu'], ['expense', 'Chi'], ['transfer', 'Rút/Gửi']] as const).map(([value, label]) => (
+      <section className="card totals" aria-label="Tổng chi chưa chốt">
+        <p className="muted">Tổng tiền chi chưa chốt</p>
+        <p className="big">{formatVnd(unconfirmedExpenseTotal)}</p>
+        <p className="muted">{unconfirmedExpenses.length} khoản chi chưa chốt</p>
+      </section>
+
+      <div className="segmented history-filters" role="group" aria-label="Loại khoản">
+        {([['all', 'Tất cả'], ['income', 'Thu'], ['expense', 'Chi'], ['transfer', 'Rút/Gửi'], ['unconfirmed-expense', 'Chi chưa chốt']] as const).map(([value, label]) => (
           <button key={value} aria-pressed={filter === value} onClick={() => setFilter(value)}>{label}</button>
         ))}
       </div>
 
       {items.length === 0 ? (
-        <p className="muted">Chưa có khoản thu chi nào.</p>
+        <p className="muted">{filter === 'unconfirmed-expense' ? 'Không có khoản chi chưa chốt nào.' : 'Chưa có khoản thu chi nào.'}</p>
       ) : (
         <ul className="plain-list tx-list">
           {items.map((item, index) => {
