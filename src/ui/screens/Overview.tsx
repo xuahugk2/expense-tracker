@@ -28,7 +28,7 @@ export default function Overview(props: {
         <button className="button-secondary desktop-action" onClick={props.onOpenTransfer}>↔ Chuyển tiền</button>
       </div>
 
-      <section className="hero-card" {...riseClass('', 0)}>
+      <section {...riseClass('hero-card', 0)}>
         <div className="hero-top"><div><span className="hero-label">TỔNG SỐ DƯ</span><span className="hero-hint">Tài khoản và tiền mặt</span></div><span className="hero-icon">₫</span></div>
         <p className="hero-balance">{formatVnd(balance + cash)}</p>
         <div className="hero-breakdown">
@@ -38,7 +38,7 @@ export default function Overview(props: {
         <div className="hero-actions"><button onClick={props.onOpenHistory}>Xem lịch sử giao dịch <span>→</span></button><button onClick={props.onOpenTransfer}>Chuyển tiền <span>↗</span></button></div>
       </section>
 
-      <div className="metric-grid" {...riseClass('', 1)}>
+      <div {...riseClass('metric-grid', 1)}>
         <article className="metric-card income-card"><span className="metric-icon">↙</span><span className="metric-label">Tổng thu</span><strong>{formatVnd(totalIncome(state.incomes))}</strong><small>Tổng các khoản thu đã ghi nhận</small></article>
         <article className="metric-card expense-card"><span className="metric-icon">↗</span><span className="metric-label">Tổng chi</span><strong>{formatVnd(totalExpense(state.expenses))}</strong><small>Tổng các khoản chi đã ghi nhận</small></article>
       </div>
