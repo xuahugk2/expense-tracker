@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react'
+import type { ComponentProps } from 'react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import type { AppState } from '../../domain/types'
@@ -17,16 +18,17 @@ const state: AppState = {
   payments: [],
 }
 
+const renderOverview = (overrides: Partial<ComponentProps<typeof Overview>> = {}) =>
+  render(<Overview state={state} reload={() => {}} onOpenLoans={() => {}} onOpenHistory={() => {}} {...overrides} />)
+
 describe('Overview', () => {
-  it('shows money on hand, totals and income by source', () => {
-    render(<Overview state={state} reload={() => {}} onOpenLoans={() => {}} />)
-    expect(screen.getByText('Tổng cộng').nextElementSibling).toHaveTextContent('15.000.000₫')
+  it('shows the combined balance, account and cash balances, totals and income by source', () => {
+    renderOverview()
+    expect(document.querySelector('.hero-balance')).toHaveTextContent('15.000.000₫')
+    expect(screen.getByText('Trong tài khoản').nextElementSibling).toHaveTextContent('15.000.000₫')
     expect(screen.getByText('Tiền mặt').nextElementSibling).toHaveTextContent('0₫')
-    expect(screen.getByText('Tiền đang có').nextElementSibling).toHaveTextContent('15.000.000₫')
     expect(screen.getByText('Tổng thu').nextElementSibling).toHaveTextContent('8.000.000₫')
     expect(screen.getByText('Tổng chi').nextElementSibling).toHaveTextContent('1.000.000₫')
-    expect(Array.from(document.querySelectorAll('.balance-grid .mini p:first-child')).map((label) => label.textContent))
-      .toEqual(['Tiền đang có', 'Tiền mặt', 'Tổng thu', 'Tổng chi'])
     const salary = screen.getByText('Lương').closest('li')!
     expect(salary).toHaveTextContent('5.000.000₫')
     expect(salary).toHaveTextContent('63%')
@@ -34,39 +36,37 @@ describe('Overview', () => {
   })
 
   it('invites the first entry when there is no income yet', () => {
-    render(<Overview state={{ ...state, incomes: [] }} reload={() => {}} onOpenLoans={() => {}} />)
+    renderOverview({ state: { ...state, incomes: [] } })
     expect(screen.getByText('Chưa có khoản thu nào.')).toBeInTheDocument()
   })
 
-  it('opens the income and spending history and comes back', async () => {
-    render(<Overview state={state} reload={() => {}} onOpenLoans={() => {}} />)
-    await userEvent.click(screen.getByRole('button', { name: 'Lịch sử thu chi' }))
-    expect(screen.getByRole('heading', { name: 'Lịch sử thu chi' })).toBeInTheDocument()
-    expect(screen.queryByText('Tiền đang có')).not.toBeInTheDocument()
-    await userEvent.click(screen.getByRole('button', { name: 'Quay lại' }))
-    expect(screen.getByText('Tiền đang có')).toBeInTheDocument()
+  it('opens transaction history from the dashboard', async () => {
+    const onOpenHistory = vi.fn()
+    renderOverview({ onOpenHistory })
+    await userEvent.click(screen.getByRole('button', { name: /Xem lịch sử giao dịch/ }))
+    expect(onOpenHistory).toHaveBeenCalledOnce()
   })
 
-  it('shows what is lent and owed right under the balance and opens Loans on tap', async () => {
+  it('shows what is lent and owed and opens Loans on tap', async () => {
     const onOpenLoans = vi.fn()
-    render(<Overview state={state} reload={() => {}} onOpenLoans={onOpenLoans} />)
-    expect(screen.getByText('Đang cho vay').nextElementSibling).toHaveTextContent('2.000.000₫')
-    expect(screen.getByText('Đang nợ').nextElementSibling).toHaveTextContent('0₫')
-    await userEvent.click(screen.getByRole('button', { name: /^Vay nợ/ }))
+    renderOverview({ onOpenLoans })
+    expect(screen.getByText('Người khác nợ bạn').nextElementSibling).toHaveTextContent('2.000.000₫')
+    expect(screen.getByText('Bạn đang nợ').nextElementSibling).toHaveTextContent('0₫')
+    await userEvent.click(screen.getByRole('button', { name: /Vay và cho vay/ }))
     expect(onOpenLoans).toHaveBeenCalledTimes(1)
   })
 
   it('offers the transfer action from the overview', async () => {
     const onOpenTransfer = vi.fn()
-    render(<Overview state={state} reload={() => {}} onOpenLoans={() => {}} onOpenTransfer={onOpenTransfer} />)
-    await userEvent.click(screen.getByRole('button', { name: 'Chuyển tiền' }))
+    renderOverview({ onOpenTransfer })
+    await userEvent.click(screen.getAllByRole('button', { name: /Chuyển tiền/ })[0])
     expect(onOpenTransfer).toHaveBeenCalledOnce()
   })
 
   it('lets the balance rise first, with no delay', () => {
-    const { container } = render(<Overview state={state} reload={() => {}} onOpenLoans={() => {}} />)
+    const { container } = renderOverview()
     const first = container.querySelector('.rise') as HTMLElement
-    expect(first).toHaveTextContent('Tổng cộng')
+    expect(first).toHaveTextContent('TỔNG SỐ DƯ')
     expect(first.style.getPropertyValue('--i')).toBe('0')
     expect(container.querySelectorAll('.rise').length).toBeLessThanOrEqual(8)
   })
