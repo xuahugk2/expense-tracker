@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react'
+import type { ComponentProps } from 'react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import type { AppState } from '../../domain/types'
@@ -17,7 +18,7 @@ const state: AppState = {
   payments: [],
 }
 
-const renderOverview = (overrides: Partial<React.ComponentProps<typeof Overview>> = {}) =>
+const renderOverview = (overrides: Partial<ComponentProps<typeof Overview>> = {}) =>
   render(<Overview state={state} reload={() => {}} onOpenLoans={() => {}} onOpenHistory={() => {}} {...overrides} />)
 
 describe('Overview', () => {
