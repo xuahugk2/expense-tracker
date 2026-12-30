@@ -42,8 +42,10 @@ export default function AddPayment(props: {
         <label htmlFor="payment-date">Ngày trả</label>
         <input id="payment-date" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
       </div>
-      <button type="button" className="primary" onClick={save}>Lưu lần trả</button>
-      <button type="button" onClick={props.onCancel}>Hủy</button>
+      <div className="button-row">
+        <button type="button" className="primary" onClick={save}>Lưu lần trả</button>
+        <button type="button" onClick={props.onCancel}>Hủy</button>
+      </div>
     </div>
   )
 }

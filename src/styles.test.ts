@@ -112,3 +112,30 @@ describe('accessibility and robustness rules in the stylesheet', () => {
     expect(tags.some((t) => t.includes('(prefers-color-scheme: dark)'))).toBe(true)
   })
 })
+
+describe('regressions in the interface', () => {
+  const darkAll = new Map([...light, ...dark])
+
+  it('keeps text readable on the real surfaces in both modes', () => {
+    for (const [mode, palette] of [['light', light], ['dark', darkAll]] as const) {
+      for (const surface of ['--page', '--surface', '--surface-soft']) {
+        for (const name of ['--text', '--muted', '--income', '--expense', '--loan']) {
+          const value = ratio(rgb(palette.get(name)!), rgb(palette.get(surface)!))
+          expect(value, `${mode} ${name} on ${surface}`).toBeGreaterThanOrEqual(4.5)
+        }
+      }
+    }
+  })
+
+  it('never paints a fixed white background that ignores dark mode', () => {
+    expect(css).not.toMatch(/background:\s*#fff(fff)?\b/)
+  })
+
+  it('does not stretch checkboxes like text inputs', () => {
+    expect(css).toMatch(/input\[type=checkbox\]\s*\{[^}]*width:\s*20px[^}]*height:\s*20px/)
+  })
+
+  it('has no text smaller than 12px', () => {
+    for (const m of css.matchAll(/font-size:\s*([\d.]+)px/g)) expect(Number(m[1])).toBeGreaterThanOrEqual(12)
+  })
+})

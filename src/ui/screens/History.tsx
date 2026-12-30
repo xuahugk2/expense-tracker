@@ -133,7 +133,7 @@ export default function History(props: {
                     ) : (
                       <>
                         <button onClick={() => { setEditing(row.id); setErrors((e) => ({ ...e, [row.id]: '' })) }}>Sửa</button>
-                        <button onClick={() => setConfirm({ id: row.id, action: 'delete' })}>Xóa</button>
+                        <button className="danger" onClick={() => setConfirm({ id: row.id, action: 'delete' })}>Xóa</button>
                         <button onClick={() => setConfirm({ id: row.id, action: 'lock' })}>Chốt</button>
                       </>
                     )}
