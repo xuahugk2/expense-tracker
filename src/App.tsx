@@ -8,7 +8,7 @@ import History from './ui/screens/History'
 import Settings from './ui/screens/Settings'
 import Stats from './ui/screens/Stats'
 import Sheet from './ui/components/Sheet'
-import TabBar from './ui/components/TabBar'
+import TabBar, { TabIcon } from './ui/components/TabBar'
 import type { TabId } from './ui/tabs'
 import AddExpense from './ui/sheets/AddExpense'
 import AddIncome from './ui/sheets/AddIncome'
@@ -48,6 +48,7 @@ export default function App() {
         <header className="topbar">
           <div><p className="eyebrow">QUẢN LÝ TÀI CHÍNH CÁ NHÂN</p><p className="topbar-title">Theo dõi thu chi</p></div>
           <div className="topbar-meta"><span className="status-dot" /> Hoạt động ngoại tuyến</div>
+          <button className="topbar-settings" aria-label="Mở cài đặt" aria-current={tab === 'settings' ? 'page' : undefined} onClick={() => setTab('settings')}><TabIcon id="settings" /></button>
         </header>
         <main className="screen">
           {!state && <div className="loading-state"><span className="loading-mark">₫</span><strong>Đang tải dữ liệu...</strong></div>}

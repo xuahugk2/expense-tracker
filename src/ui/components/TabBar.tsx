@@ -9,10 +9,14 @@ const ICONS: Record<TabId, ReactNode> = {
   settings: <><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-1.8 1.8-.06-.06a1.7 1.7 0 0 0-1.88-.34 1.7 1.7 0 0 0-1.03 1.56V20h-2.56v-.1a1.7 1.7 0 0 0-1.03-1.56 1.7 1.7 0 0 0-1.88.34l-.06.06-1.8-1.8.06-.06A1.7 1.7 0 0 0 8.1 15a1.7 1.7 0 0 0-1.56-1.03H6v-2.56h.1a1.7 1.7 0 0 0 1.56-1.03 1.7 1.7 0 0 0-.34-1.88l-.06-.06 1.8-1.8.06.06A1.7 1.7 0 0 0 11 7.04 1.7 1.7 0 0 0 12.03 5.5V5h2.56v.1a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.88-.34l.06-.06 1.8 1.8-.06.06A1.7 1.7 0 0 0 19 10a1.7 1.7 0 0 0 1.56 1.03h.1v2.56h-.1A1.7 1.7 0 0 0 19 15Z" /></>,
 }
 
+export function TabIcon({ id }: { id: TabId }) {
+  return <svg viewBox="0 0 24 24" aria-hidden="true">{ICONS[id]}</svg>
+}
+
 function TabButton(props: { id: TabId; label: string; active: boolean; onSelect: (id: TabId) => void }) {
   return (
-    <button className="tab" aria-label={props.label} aria-current={props.active ? 'page' : undefined} onClick={() => props.onSelect(props.id)}>
-      <svg viewBox="0 0 24 24" aria-hidden="true">{ICONS[props.id]}</svg>
+    <button className={`tab tab-${props.id}`} aria-label={props.label} aria-current={props.active ? 'page' : undefined} onClick={() => props.onSelect(props.id)}>
+      <TabIcon id={props.id} />
       <span>{props.label}</span>
     </button>
   )

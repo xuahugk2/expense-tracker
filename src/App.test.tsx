@@ -50,4 +50,10 @@ describe('App shell', () => {
     await userEvent.click(screen.getByRole('dialog').parentElement!)
     expect(screen.getByRole('dialog')).toBeInTheDocument()
   })
+
+  it('opens Settings from the top bar shortcut used on small screens', async () => {
+    render(<App />)
+    await userEvent.click(screen.getByRole('button', { name: 'Mở cài đặt' }))
+    expect(await screen.findByRole('heading', { name: 'Cài đặt' })).toBeInTheDocument()
+  })
 })

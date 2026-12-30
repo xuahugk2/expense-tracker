@@ -56,8 +56,10 @@ export default function AddLoan(props: {
         <label htmlFor="loan-date">Ngày</label>
         <input id="loan-date" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
       </div>
-      <button type="button" className="primary" onClick={save}>{lend ? 'Lưu khoản cho vay' : 'Lưu khoản vay'}</button>
-      <button type="button" onClick={props.onCancel}>Hủy</button>
+      <div className="button-row">
+        <button type="button" className="primary" onClick={save}>{lend ? 'Lưu khoản cho vay' : 'Lưu khoản vay'}</button>
+        <button type="button" onClick={props.onCancel}>Hủy</button>
+      </div>
     </section>
   )
 }

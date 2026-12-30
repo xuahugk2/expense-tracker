@@ -44,7 +44,7 @@ export default function Loans({ state, reload }: { state: AppState; reload: () =
                 {!readOnly && (
                   <>
                     <button aria-label="Sửa lần trả" onClick={() => setPayForm({ loanId: loan.id, editing: p })}>Sửa</button>
-                    <button aria-label="Xóa lần trả" onClick={async () => { await deletePayment(p.id); await reload() }}>Xóa</button>
+                    <button className="danger" aria-label="Xóa lần trả" onClick={async () => { await deletePayment(p.id); await reload() }}>Xóa</button>
                   </>
                 )}
               </li>
@@ -62,9 +62,10 @@ export default function Loans({ state, reload }: { state: AppState; reload: () =
           />
         )}
         {!readOnly && (
-          <div>
+          <div className="button-row">
             <button onClick={() => setPayForm({ loanId: loan.id })}>Ghi lần trả</button>
             <button
+              className="danger"
               onClick={async () => {
                 const message = await deleteLoan(loan.id)
                 setLoanError(message ? { id: loan.id, message } : null)

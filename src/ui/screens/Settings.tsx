@@ -139,7 +139,7 @@ export default function Settings({ state, reload }: { state: AppState; reload: (
           {importError && <p className="error">{importError}</p>}
         </div>
         {pending && (
-          <div className="confirm">
+          <div className="confirm button-row">
             <p>Nhập sao lưu sẽ thay thế toàn bộ dữ liệu hiện tại.</p>
             <button onClick={confirmImport}>Xác nhận nhập</button>
             <button onClick={() => setPending(null)}>Hủy</button>

@@ -2,6 +2,16 @@
 
 Quy tắc đánh số: MAJOR.MINOR.PATCH, đang ở 0.x. `feat` tăng MINOR; `fix`, `hotfix`, `perf` và thay đổi giao diện tăng PATCH; mỗi pull request tương ứng một phiên bản.
 
+## [0.6.2] - 2026-12-31
+
+### Sửa
+- Chế độ tối: chữ không còn trùng màu với nền thẻ, thanh bên, ô nhập và nút.
+- Checkbox trở về kích thước 20px, nằm cạnh nhãn.
+- Các nút có khoảng cách, cùng một kiểu; nút xóa dùng màu đỏ.
+- Tăng cỡ chữ, nhỏ nhất 12px.
+- Menu mobile còn 5 mục cân đối, nút Thêm ở giữa; Cài đặt chuyển lên góc phải phía trên.
+- Hiển thị lại thanh tiến độ trả nợ và khung tổng ở màn hình Vay nợ.
+
 ## [0.6.1] - 2026-12-30
 
 ### Đổi
