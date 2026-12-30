@@ -24,7 +24,7 @@ const renderOverview = (overrides: Partial<ComponentProps<typeof Overview>> = {}
 describe('Overview', () => {
   it('shows the combined balance, account and cash balances, totals and income by source', () => {
     renderOverview()
-    expect(screen.getByText('15.000.000₫')).toBeInTheDocument()
+    expect(document.querySelector('.hero-balance')).toHaveTextContent('15.000.000₫')
     expect(screen.getByText('Trong tài khoản').nextElementSibling).toHaveTextContent('15.000.000₫')
     expect(screen.getByText('Tiền mặt').nextElementSibling).toHaveTextContent('0₫')
     expect(screen.getByText('Tổng thu').nextElementSibling).toHaveTextContent('8.000.000₫')
