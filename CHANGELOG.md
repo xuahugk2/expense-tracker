@@ -1,15 +1,3 @@
-# Nhật ký thay đổi
-
-Quy tắc đánh số: MAJOR.MINOR.PATCH, đang ở 0.x. `feat` tăng MINOR; `fix`, `hotfix`, `perf` và thay đổi giao diện tăng PATCH; mỗi pull request tương ứng một phiên bản.
-
-## [0.6.1] - 2026-12-30
-
-### Đổi
-- Thiết kế lại bố cục ứng dụng theo hướng fintech tối giản, hỗ trợ desktop và mobile.
-- Bổ sung điều hướng Lịch sử thành màn hình độc lập.
-- Làm mới Dashboard với số dư, thu chi, khoản chi chưa chốt và thông tin vay nợ.
-- Chuẩn hóa hệ thống màu sắc, thẻ thông tin, điều khiển, khoảng cách và trạng thái tương tác.
-
 ## [0.6.0] - 2026-12-29
 
 ### Thêm
