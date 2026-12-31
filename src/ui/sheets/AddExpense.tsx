@@ -19,7 +19,8 @@ export default function AddExpense(props: {
   const { editing } = props
   const [total, setTotal] = useState(editing ? String(editing.total) : '')
   const [date, setDate] = useState(editing?.date ?? toIsoDate(new Date()))
-  const [time, setTime] = useState(editing ? (editing.time ?? '') : nowTime())
+  // Not shown anywhere: only keeps entries of the same day in the order they were made.
+  const [time] = useState(editing ? (editing.time ?? '') : nowTime())
   const [note, setNote] = useState(editing?.note ?? '')
   const [paidFrom, setPaidFrom] = useState<'account' | 'cash'>(editing?.paidFrom ?? 'account')
   const [allocations, setAllocations] = useState<Allocation[]>(editing?.allocations ?? [])
@@ -104,10 +105,6 @@ export default function AddExpense(props: {
       <div className="field">
         <label htmlFor="expense-date">Ngày</label>
         <input id="expense-date" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
-      </div>
-      <div className="field">
-        <label htmlFor="expense-time">Giờ</label>
-        <input id="expense-time" type="time" value={time} onChange={(e) => setTime(e.target.value)} />
       </div>
       <div className="field">
         <label htmlFor="expense-note">Ghi chú</label>

@@ -99,8 +99,6 @@ export default function History(props: {
                 </li>
               )
             }
-            const when =
-              item.kind === 'expense' && item.row.time ? `${dmy(row.date)} ${item.row.time}` : dmy(row.date)
             const label = item.kind === 'income' ? 'Thu' : item.kind === 'expense' ? 'Chi' : item.row.direction === 'withdraw' ? 'Rút' : 'Gửi'
             const amount = item.kind === 'income' ? item.row.amount : item.kind === 'expense' ? item.row.total : item.row.amount
             return (
@@ -110,7 +108,7 @@ export default function History(props: {
                   <strong className="grow">{formatVnd(amount)}</strong>
                   {locked && <span className="lock">Đã chốt</span>}
                 </div>
-                <p className="muted">{when}</p>
+                <p className="muted">{dmy(row.date)}</p>
                 <p>
                   {item.kind === 'income'
                     ? <>{item.row.receivedIn === 'cash' && <span className="tag">Tiền mặt</span>} {sourceName(item.row.sourceId)}</>

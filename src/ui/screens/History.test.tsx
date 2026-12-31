@@ -48,8 +48,9 @@ describe('History list', () => {
     expect(items[1]).toHaveTextContent('700.000₫')
     expect(items[1]).toHaveTextContent('Ăn uống 200.000₫')
     expect(items[1]).toHaveTextContent('Gia dụng 500.000₫')
-    expect(items[1]).toHaveTextContent('08/12/2026 18:30')
-    expect(items[2]).toHaveTextContent('05/12/2026 09:00')
+    expect(items[1]).toHaveTextContent('08/12/2026')
+    expect(items[2]).toHaveTextContent('05/12/2026')
+    expect(screen.queryByText(/\d{2}:\d{2}/)).not.toBeInTheDocument()
     expect(items[3]).toHaveTextContent('Thưởng')
   })
 

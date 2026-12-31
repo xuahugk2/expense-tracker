@@ -2,6 +2,11 @@
 
 Quy tắc đánh số: MAJOR.MINOR.PATCH, đang ở 0.x. `feat` tăng MINOR; `fix`, `hotfix`, `perf` và thay đổi giao diện tăng PATCH; mỗi pull request tương ứng một phiên bản.
 
+## [0.7.1] - 2026-12-31
+
+### Đổi
+- Bỏ ô Giờ khi ghi khoản chi; Lịch sử và Thống kê chỉ hiển thị ngày.
+
 ## [0.7.0] - 2026-12-31
 
 ### Thêm

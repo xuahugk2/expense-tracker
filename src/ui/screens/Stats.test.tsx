@@ -69,7 +69,7 @@ describe('Stats', () => {
     expect(container.querySelector('.bar-track')).toBeNull()
   })
 
-  it('opens the history of a purpose: each spend with amount, date and time, and note', async () => {
+  it('opens the history of a purpose: each spend with amount, date and note', async () => {
     render(<Stats state={state} today="2026-12-11" />)
     expect(screen.queryByText('Siêu thị')).not.toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: /Ăn uống/ }))
@@ -79,7 +79,8 @@ describe('Stats', () => {
     expect(items[0]).toHaveTextContent('20/12/2026')
     expect(items[0]).not.toHaveTextContent(':')
     expect(items[1]).toHaveTextContent('200.000₫')
-    expect(items[1]).toHaveTextContent('08/12/2026 18:30')
+    expect(items[1]).toHaveTextContent('08/12/2026')
+    expect(screen.queryByText(/\d{2}:\d{2}/)).not.toBeInTheDocument()
     expect(items[1]).toHaveTextContent('Siêu thị')
     await userEvent.click(screen.getByRole('button', { name: /Ăn uống/ }))
     expect(screen.queryByText('Siêu thị')).not.toBeInTheDocument()
@@ -91,7 +92,7 @@ describe('Stats', () => {
     await userEvent.click(screen.getByRole('button', { name: /Ăn uống/ }))
     const items = within(row('Ăn uống')).getAllByRole('listitem')
     expect(items).toHaveLength(1)
-    expect(items[0]).toHaveTextContent('08/12/2026 18:30')
+    expect(items[0]).toHaveTextContent('08/12/2026')
     await userEvent.click(screen.getByRole('button', { name: 'Kỳ trước' }))
     expect(screen.queryByText('Ăn uống')).not.toBeInTheDocument()
   })
