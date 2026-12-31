@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
-import TabBar from './TabBar'
+import TabBar, { TabIcon } from './TabBar'
 
 describe('TabBar', () => {
   it('shows five labeled destinations and marks the selected one', () => {
@@ -28,5 +28,18 @@ describe('TabBar', () => {
     render(<TabBar tab="overview" onSelect={() => {}} onAdd={() => {}} />)
     const names = screen.getAllByRole('button').map((button) => button.getAttribute('aria-label'))
     expect(names).toEqual(['Tổng quan', 'Lịch sử', 'Thêm khoản thu hoặc chi', 'Thống kê', 'Vay nợ', 'Cài đặt'])
+  })
+})
+
+describe('settings icon', () => {
+  it('has a gear outline centred on the same point as its hub', () => {
+    const { container } = render(<TabIcon id="settings" />)
+    const numbers = container.querySelector('path')!.getAttribute('d')!.match(/[\d.]+/g)!.map(Number)
+    const middle = (axis: 0 | 1) => {
+      const values = numbers.filter((_, i) => i % 2 === axis)
+      return (Math.min(...values) + Math.max(...values)) / 2
+    }
+    expect(middle(0)).toBeCloseTo(12, 1)
+    expect(middle(1)).toBeCloseTo(12, 1)
   })
 })
