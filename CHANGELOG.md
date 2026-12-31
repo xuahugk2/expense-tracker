@@ -2,6 +2,11 @@
 
 Quy tắc đánh số: MAJOR.MINOR.PATCH, đang ở 0.x. `feat` tăng MINOR; `fix`, `hotfix`, `perf` và thay đổi giao diện tăng PATCH; mỗi pull request tương ứng một phiên bản.
 
+## [0.6.3] - 2026-12-31
+
+### Đổi
+- Biểu tượng ứng dụng mới (ví tiền, đồng xu ₫ và biểu đồ) cho màn hình chính, PWA và tab trình duyệt.
+
 ## [0.6.2] - 2026-12-31
 
 ### Sửa
