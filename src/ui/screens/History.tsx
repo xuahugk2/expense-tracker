@@ -113,7 +113,7 @@ export default function History(props: {
                 <p className="muted">{when}</p>
                 <p>
                   {item.kind === 'income'
-                    ? sourceName(item.row.sourceId)
+                    ? <>{item.row.receivedIn === 'cash' && <span className="tag">Tiền mặt</span>} {sourceName(item.row.sourceId)}</>
                     : item.kind === 'expense'
                       ? <>{item.row.paidFrom === 'cash' && <span className="tag">Tiền mặt</span>} {item.row.allocations.map((a) => `${purposeName(a.purposeId)} ${formatVnd(a.amount)}`).join(' · ')}</>
                       : <>{item.row.direction === 'withdraw' ? 'Tài khoản → Tiền mặt' : 'Tiền mặt → Tài khoản'}{item.row.direction === 'withdraw' && item.row.fee > 0 ? ` · Phí ${formatVnd(item.row.fee)}` : ''}</>}
