@@ -1,21 +1,12 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
-const source = readFileSync('design/icon.svg', 'utf8')
-
-describe('icon source drawing', () => {
-  it('is a full-bleed square with no rounded corners and no text', () => {
-    expect(source).toMatch(/viewBox="0 0 120 120"/)
-    const firstRect = source.match(/<rect[^>]*>/)?.[0] ?? ''
-    expect(firstRect).toMatch(/width="120"/)
-    expect(firstRect).toMatch(/height="120"/)
-    expect(firstRect).not.toMatch(/\brx=/)
-    expect(source).not.toMatch(/<text/)
-  })
-
-  it('uses the blue, violet and pink gradient as its background', () => {
-    expect(source).toMatch(/<linearGradient/)
-    for (const color of ['#9ec4ff', '#9a86ff', '#ff9fcb']) expect(source).toContain(color)
+describe('icon source image', () => {
+  it('is a 1024 px square with no alpha channel', () => {
+    const png = readFileSync('design/icon.png')
+    expect(png.readUInt32BE(16)).toBe(1024)
+    expect(png.readUInt32BE(20)).toBe(1024)
+    expect(png[25]).toBe(2)
   })
 })
 
@@ -32,12 +23,10 @@ describe('exported icon files', () => {
     expect([0, 2, 3]).toContain(png[25]) // 4 = grey+alpha and 6 = RGBA would let iPhone paint black behind it
   })
 
-  it('has a favicon drawn from the same wallet art, not the Vite template', () => {
-    const favicon = readFileSync('public/favicon.svg', 'utf8')
-    expect(favicon).toMatch(/<linearGradient/)
-    expect(favicon).toContain('#9ec4ff')
-    expect(favicon).toMatch(/rx="27"/)
-    expect(favicon).not.toContain('#863bff')
+  it('has a 64 px favicon with transparent corners', () => {
+    const png = readFileSync('public/favicon.png')
+    expect(png.readUInt32BE(16)).toBe(64)
+    expect(png[25]).toBe(6)
   })
 })
 
@@ -47,6 +36,10 @@ describe('icons wired into the app', () => {
 
   it('points the iPhone home-screen icon at the dedicated 180 px file', () => {
     expect(html).toMatch(/<link[^>]*rel="apple-touch-icon"[^>]*href="\/apple-touch-icon\.png"/)
+  })
+
+  it('uses the PNG favicon', () => {
+    expect(html).toMatch(/<link[^>]*rel="icon"[^>]*href="\/favicon\.png"/)
   })
 
   it('only mentions icon files that exist in public/', () => {
