@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { resetDb } from '../../data/db'
@@ -101,17 +101,16 @@ describe('AddExpense', () => {
 })
 
 describe('AddExpense time', () => {
-  it('defaults the time to now and saves the time the user sets', async () => {
+  it('has no time field but still records when the entry was made, for ordering', async () => {
     const onDone = vi.fn()
     render(<AddExpense state={await setup()} onDone={onDone} />)
-    expect((screen.getByLabelText('Giờ') as HTMLInputElement).value).toMatch(/^\d{2}:\d{2}$/)
-    fireEvent.change(screen.getByLabelText('Giờ'), { target: { value: '18:30' } })
+    expect(screen.queryByLabelText('Giờ')).not.toBeInTheDocument()
     await userEvent.type(screen.getByLabelText('Tổng số tiền'), '100.000')
     await userEvent.selectOptions(screen.getByLabelText('Mục đích'), 'Ăn uống')
     await userEvent.click(screen.getByRole('button', { name: 'Thêm mục đích' }))
     await userEvent.click(screen.getByRole('button', { name: 'Lưu khoản chi' }))
     await waitFor(() => expect(onDone).toHaveBeenCalled())
-    expect((await loadState()).expenses[0].time).toBe('18:30')
+    expect((await loadState()).expenses[0].time).toMatch(/^\d{2}:\d{2}$/)
   })
 })
 

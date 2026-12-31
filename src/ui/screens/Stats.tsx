@@ -80,7 +80,7 @@ export default function Stats({ state, today }: { state: AppState; today?: IsoDa
                       {purposeHistory(state.expenses, r.purposeId, range).map((h) => (
                         <li key={h.expenseId}>
                           <strong>{formatVnd(h.amount)}</strong>
-                          <span className="muted">{dmy(h.date)}{h.time ? ` ${h.time}` : ''}</span>
+                          <span className="muted">{dmy(h.date)}</span>
                           {h.note && <span className="note">{h.note}</span>}
                         </li>
                       ))}
