@@ -15,6 +15,7 @@ export default function AddIncome(props: {
   const [date, setDate] = useState(editing?.date ?? toIsoDate(new Date()))
   const [sourceId, setSourceId] = useState(editing?.sourceId ?? '')
   const [note, setNote] = useState(editing?.note ?? '')
+  const [receivedIn, setReceivedIn] = useState<'account' | 'cash'>(editing?.receivedIn ?? 'account')
   const [lockNow, setLockNow] = useState(false)
   const [amountError, setAmountError] = useState('')
   const [sourceError, setSourceError] = useState('')
@@ -26,13 +27,13 @@ export default function AddIncome(props: {
     setSourceError(sourceId ? '' : 'Chọn nguồn thu.')
     if (value === null || !sourceId) return
     if (editing) {
-      const failure = await updateIncome({ ...editing, date, amount: value, sourceId, note })
+      const failure = await updateIncome({ ...editing, date, amount: value, sourceId, note, receivedIn })
       if (failure) {
         setAmountError(failure)
         return
       }
     } else {
-      await addIncome({ date, amount: value, sourceId, note, locked: lockNow })
+      await addIncome({ date, amount: value, sourceId, note, receivedIn, locked: lockNow })
     }
     await props.onDone()
   }
@@ -41,6 +42,13 @@ export default function AddIncome(props: {
     <div className="sheet-form">
       <h2>{editing ? 'Sửa khoản thu' : 'Thêm khoản thu'}</h2>
       <MoneyInput label="Số tiền thu" value={amount} onChange={setAmount} error={amountError} />
+      <div className="field">
+        <label htmlFor="income-received-in">Cộng vào</label>
+        <select id="income-received-in" value={receivedIn} onChange={(e) => setReceivedIn(e.target.value === 'cash' ? 'cash' : 'account')}>
+          <option value="account">Tiền đang có</option>
+          <option value="cash">Tiền mặt</option>
+        </select>
+      </div>
       <div className="field">
         <label htmlFor="income-date">Ngày</label>
         <input id="income-date" type="date" value={date} onChange={(e) => setDate(e.target.value)} />

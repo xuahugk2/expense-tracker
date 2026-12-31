@@ -57,7 +57,8 @@ export function parseBackup(json: string): AppState {
   const purposes = list<AppState['purposes'][number]>(d.purposes, named)
   const sources = list<AppState['sources'][number]>(d.sources, named)
   const incomes = list<AppState['incomes'][number]>(d.incomes, (o) =>
-    isStr(o.id) && isDate(o.date) && isMoney(o.amount) && isStr(o.sourceId) && isStr(o.note) && isFlag(o.locked))
+    isStr(o.id) && isDate(o.date) && isMoney(o.amount) && isStr(o.sourceId) && isStr(o.note) && isFlag(o.locked) &&
+    (o.receivedIn === undefined || o.receivedIn === 'account' || o.receivedIn === 'cash'))
   const expenses = list<AppState['expenses'][number]>(d.expenses, (o) =>
     isStr(o.id) && isDate(o.date) && (o.time === undefined || isTime(o.time)) && isMoney(o.total) && isStr(o.note) && isFlag(o.locked) && Array.isArray(o.allocations) &&
     (o.paidFrom === undefined || o.paidFrom === 'account' || o.paidFrom === 'cash') &&

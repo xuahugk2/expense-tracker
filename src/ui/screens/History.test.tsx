@@ -198,3 +198,12 @@ describe('motion', () => {
     expect(rows.slice(0, 8).map((r) => r.style.getPropertyValue('--i'))).toEqual(['0', '1', '2', '3', '4', '5', '6', '7'])
   })
 })
+
+describe('cash income in history', () => {
+  it('is tagged as cash', async () => {
+    const source = await addSource('Lương')
+    await addIncome({ date: '2026-12-01', amount: 1_000, sourceId: source.id, note: '', receivedIn: 'cash' })
+    render(<Harness initial={await loadState()} />)
+    expect(screen.getByText('Tiền mặt')).toBeInTheDocument()
+  })
+})

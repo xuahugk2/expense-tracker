@@ -2,6 +2,12 @@
 
 Quy tắc đánh số: MAJOR.MINOR.PATCH, đang ở 0.x. `feat` tăng MINOR; `fix`, `hotfix`, `perf` và thay đổi giao diện tăng PATCH; mỗi pull request tương ứng một phiên bản.
 
+## [0.7.0] - 2026-12-31
+
+### Thêm
+- Khi ghi khoản thu có thể chọn cộng vào Tiền đang có (tài khoản) hoặc Tiền mặt; khoản thu tiền mặt được gắn nhãn trong Lịch sử.
+- Các khoản thu đã ghi trước đây vẫn tính vào tài khoản.
+
 ## [0.6.3] - 2026-12-31
 
 ### Đổi

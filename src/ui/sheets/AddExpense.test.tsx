@@ -218,3 +218,24 @@ describe('editing', () => {
     expect((await loadState()).incomes[0].amount).toBe(6_000_000)
   })
 })
+
+describe('AddIncome destination', () => {
+  it('defaults to the account and can put the money in cash', async () => {
+    const onDone = vi.fn()
+    render(<AddIncome state={await setup()} onDone={onDone} />)
+    expect(screen.getByLabelText('Cộng vào')).toHaveValue('account')
+    await userEvent.selectOptions(screen.getByLabelText('Cộng vào'), 'Tiền mặt')
+    await userEvent.type(screen.getByLabelText('Số tiền thu'), '300.000')
+    await userEvent.selectOptions(screen.getByLabelText('Nguồn thu'), 'Lương')
+    await userEvent.click(screen.getByRole('button', { name: 'Lưu khoản thu' }))
+    await waitFor(() => expect(onDone).toHaveBeenCalled())
+    expect((await loadState()).incomes[0].receivedIn).toBe('cash')
+  })
+
+  it('keeps the chosen destination when editing', async () => {
+    const state = await setup()
+    const income = await addIncome({ date: '2026-12-01', amount: 1_000, sourceId: state.sources[0].id, note: '', receivedIn: 'cash' })
+    render(<AddIncome state={state} onDone={vi.fn()} editing={income} />)
+    expect(screen.getByLabelText('Cộng vào')).toHaveValue('cash')
+  })
+})

@@ -3,7 +3,7 @@ export type IsoDate = string
 
 export interface Purpose { id: string; name: string; hidden: boolean }
 export interface IncomeSource { id: string; name: string; hidden: boolean }
-export interface Income { id: string; date: IsoDate; amount: Vnd; sourceId: string; note: string; locked?: boolean }
+export interface Income { id: string; date: IsoDate; amount: Vnd; sourceId: string; note: string; receivedIn?: 'account' | 'cash'; locked?: boolean }
 export interface Allocation { purposeId: string; amount: Vnd }
 export interface Expense { id: string; date: IsoDate; time?: string; total: Vnd; note: string; allocations: Allocation[]; paidFrom?: 'account' | 'cash'; locked?: boolean }
 export interface Transfer { id: string; direction: 'withdraw' | 'deposit'; date: IsoDate; amount: Vnd; fee: Vnd; note: string; locked?: boolean }

@@ -84,3 +84,18 @@ describe('totals', () => {
     expect(totalExpense([{ id: '1', date: '2026-12-01', total: 400_000, note: '', allocations: [] }])).toBe(400_000)
   })
 })
+
+describe('income received in cash', () => {
+  it('adds to cash and not to the account; old incomes without the field stay on the account', () => {
+    const s = empty({
+      incomes: [
+        { id: 'old', date: '2026-12-01', amount: 100, sourceId: 's', note: '' },
+        { id: 'bank', date: '2026-12-01', amount: 200, sourceId: 's', note: '', receivedIn: 'account' },
+        { id: 'cash', date: '2026-12-01', amount: 400, sourceId: 's', note: '', receivedIn: 'cash' },
+      ],
+    })
+    expect(computeBalance(s)).toBe(300)
+    expect(computeCashBalance(s)).toBe(400)
+    expect(totalIncome(s.incomes)).toBe(700)
+  })
+})

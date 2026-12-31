@@ -105,3 +105,14 @@ describe('requestPersistence', () => {
     expect(await requestPersistence()).toBe(false)
   })
 })
+
+describe('where an income was received', () => {
+  it('survives a backup round trip and rejects unknown values', async () => {
+    const source = await addSource('Lương')
+    await addIncome({ date: '2026-12-01', amount: 5_000, sourceId: source.id, note: '', receivedIn: 'cash' })
+    const file = JSON.parse(await exportBackup())
+    expect(parseBackup(JSON.stringify(file)).incomes[0].receivedIn).toBe('cash')
+    file.data.incomes[0].receivedIn = 'wallet'
+    expect(() => parseBackup(JSON.stringify(file))).toThrow(BackupError)
+  })
+})
